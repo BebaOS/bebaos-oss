@@ -1,0 +1,38 @@
+# Lõi hệ thống + bảo mật + i18n: có trong MỌI bản BebaOS (desktop, minimal, server)
+systemd
+systemd-sysv
+libpam-systemd
+polkitd
+pkexec
+live-boot
+live-config
+live-config-systemd
+dbus
+network-manager
+wpasupplicant
+rfkill
+sudo
+bash
+curl
+ca-certificates
+locales
+fcitx5
+fcitx5-unikey
+fonts-inter
+fonts-jetbrains-mono
+# Bảo mật nền (kiểu Astra): MAC, kiểm toán, tường lửa, kiểm tra toàn vẹn
+apparmor
+apparmor-utils
+auditd
+nftables
+aide
+# Python cho venv Bé Ba (pip nằm trong venv, không cần pip hệ thống)
+python3
+python3-venv
+python3-requests
+python3-psutil
+# Frontend bo go: de ung dung GTK3/GTK4/Qt (thunar, libreoffice, chromium) nhan duoc fcitx5 Unikey
+fcitx5-frontend-gtk3
+fcitx5-frontend-gtk4
+fcitx5-frontend-qt5
+fcitx5-configtool

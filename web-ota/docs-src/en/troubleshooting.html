@@ -1,0 +1,36 @@
+<h1>Troubleshooting</h1>
+<p class="sub">Common problems, log commands, and how to go back to plain Debian.</p>
+
+<h2>Common problems</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Fix</th></tr>
+<tr><td>Will not boot from USB</td><td>Rewrite the stick with balenaEtcher (DD mode in Rufus). Disable Fast Boot in BIOS / UEFI, try another USB port.</td></tr>
+<tr><td>Black screen after login</td><td>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F2</kbd>, log in, run <code>journalctl -b -p err</code> to see errors, then <code>sudo beba-ota-update</code> to get fixes.</td></tr>
+<tr><td>Bé Ba does not hear / speak</td><td>Check the microphone and speakers in <code>pavucontrol</code>. Read the log and restart (commands below). On first boot, wait for <code>bebaos-ai-setup</code> to finish.</td></tr>
+<tr><td>Bé Ba mishears a lot</td><td>Use a bigger speech model: <code>BEBA_WHISPER=medium</code> (see <a href="/docs/en/configuration/#beba">Configuration</a>). Speak close to the mic, reduce noise.</td></tr>
+<tr><td>Bé Ba answers slowly</td><td>On weaker machines keep the <code>qwen2.5:3b</code> model. Check RAM with <code>btop</code>.</td></tr>
+<tr><td>Cannot type Vietnamese</td><td><kbd>Ctrl</kbd>+<kbd>Space</kbd> to switch. Still nothing: <code>fcitx5 -d --replace</code>.</td></tr>
+<tr><td>Update says "invalid signature"</td><td>Do not install packages from elsewhere. Retry in a few minutes; if it persists, send the error to BebaOS.</td></tr>
+<tr><td>Cannot SSH into the server</td><td>Server 1.0.2 and Minimal block port 22. See <a href="/docs/en/server/">Minimal and Server</a> to open it.</td></tr>
+<tr><td>A program is blocked for no clear reason</td><td>Possibly AppArmor: <code>sudo journalctl -k | grep DENIED</code>. Try <code>sudo beba-security-level basic</code> to debug, then switch back to <code>enhanced</code>.</td></tr>
+</table></div>
+
+<h2>Log commands</h2>
+<pre>journalctl --user -u beba-voice -n 100        # Bé Ba
+systemctl --user restart beba-voice            # restart Bé Ba
+journalctl -u beba-ai -n 100                   # guard service
+journalctl -u bebaos-ai-setup                  # first-boot AI setup
+journalctl -u beba-ota-update -n 50            # updates
+cat /var/lib/bebaos/ota-status.json            # update status
+journalctl -b -p err                           # every error since this boot</pre>
+
+<h2>What to include in a bug report</h2>
+<pre>cat /etc/os-release
+dpkg -l bebaos-core
+uname -a</pre>
+<p class="small">Add what you were doing and the relevant log lines. Never send passwords, SSH keys or <code>~/.config/bebaos/secrets.json</code>.</p>
+
+<h2>Going back to plain Debian</h2>
+<p>Everything BebaOS adds lives in the <code>bebaos-core</code> package. Remove it and the machine is regular Debian 13 (installed apps stay):</p>
+<pre>sudo apt purge bebaos-core</pre>
+<p class="small">This removes Bé Ba, the HUD, the configuration in <code>/etc/bebaos</code> and the BebaOS update repository. Bé Ba's data in <code>/home</code> stays; delete it by hand if you do not need it: <code>rm -rf ~/.local/share/bebaos</code>.</p>

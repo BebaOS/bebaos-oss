@@ -1,0 +1,39 @@
+<h1>BebaOS Fast Download extension</h1>
+<p class="sub">A free browser extension that downloads large files over several parallel connections, retries when the network drops, checks SHA-256 when the folder has a <code>SHA256SUMS</code>, and lets you choose where to save. Works with any link, not only BebaOS.</p>
+
+<h2>Install</h2>
+<div class="tbl"><table>
+<tr><th>Browser</th><th>Link</th></tr>
+<tr><td>Chrome, Edge, Brave, Cốc Cốc</td><td><a href="https://chromewebstore.google.com/detail/cdbpicdfckcjjklckmibkjpooeabpeai">Chrome Web Store</a></td></tr>
+<tr><td>Firefox 140 or newer (desktop and Android)</td><td><a href="https://addons.mozilla.org/firefox/addon/bebaos-downloader/">Firefox Add-ons</a></td></tr>
+</table></div>
+<p>Click <b>Add to Chrome</b> / <b>Add to Firefox</b>. Pin the icon to the toolbar for quick access.</p>
+
+<h2>Using it</h2>
+<p class="small">The extension's labels are in Vietnamese; the English meaning is shown in brackets.</p>
+<ol class="steps">
+<li><b>Links on ota.bebaos.io.vn</b>Click an <code>.iso</code> or <code>.deb</code> link as usual. The extension takes over and downloads in parallel in its own tab.</li>
+<li><b>Links on other sites</b>Right-click the link and choose <b>Tải nhanh bằng BebaOS</b> (fast download with BebaOS). The first time, the extension asks for permission to download from any site; it asks only once.</li>
+<li><b>Paste a link</b>Click the extension icon, paste the link, click <b>Tải</b> (download).</li>
+<li><b>Choose where to save</b>When the download finishes the browser asks where to save it. If you cancel by mistake the file is kept; click <b>Chọn nơi lưu</b> (choose where to save) to save it again.</li>
+</ol>
+<p class="note">Keep the download tab open until it says "Xong" (done). If the server does not support partial downloads, the extension falls back to a single connection.</p>
+
+<h2>Details</h2>
+<ul>
+<li>8 parallel connections, 8MB chunks, each failed chunk retried 5 times.</li>
+<li>SHA-256 check when the file's folder contains <code>SHA256SUMS</code> (ota.bebaos.io.vn, Debian and Ubuntu mirrors...). Files that do not match are deleted, never saved.</li>
+<li>Temporary data lives in the extension's private storage and is deleted after saving.</li>
+</ul>
+
+<h2>Permissions and privacy</h2>
+<ul>
+<li><b>downloads:</b> save the file where you choose.</li>
+<li><b>contextMenus:</b> add "Tải nhanh bằng BebaOS" to the right-click menu.</li>
+<li><b>ota.bebaos.io.vn:</b> recognize BebaOS ISO / deb links. Permission for other sites is requested only when you first use it and can be removed in the extension settings.</li>
+</ul>
+<p>The extension does not read page content, collect data or show ads. Details: <a href="/extension-privacy.html">Privacy policy</a>.</p>
+
+<h2>Without a browser</h2>
+<p>On Linux / macOS you can download in parallel from the command line, for example with <code>aria2</code>:</p>
+<pre>aria2c -x 8 -s 8 https://ota.bebaos.io.vn/releases/desktop/latest/bebaos-desktop-1.0.2-amd64.iso</pre>

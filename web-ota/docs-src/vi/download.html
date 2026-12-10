@@ -1,0 +1,27 @@
+<h1>Tải và kiểm tra</h1>
+<p class="sub">Mọi file nằm ở kho tải dạng thư mục. Mỗi phiên bản là một thư mục có ISO, gói <code>.deb</code>, <code>CHANGELOG.md</code>, <code>SHA256SUMS</code> và chữ ký <code>.sig</code>.</p>
+
+<h2>Chọn thư mục</h2>
+<div class="tbl"><table>
+<tr><th>Bản</th><th>Thư mục bản mới nhất</th></tr>
+<tr><td>Desktop</td><td><a href="https://ota.bebaos.io.vn/releases/desktop/latest/">ota.bebaos.io.vn/releases/desktop/latest/</a></td></tr>
+<tr><td>Minimal</td><td><a href="https://ota.bebaos.io.vn/releases/minimal/latest/">ota.bebaos.io.vn/releases/minimal/latest/</a></td></tr>
+<tr><td>Server</td><td><a href="https://ota.bebaos.io.vn/releases/server/latest/">ota.bebaos.io.vn/releases/server/latest/</a></td></tr>
+</table></div>
+<figure><img src="/img/ota-folder.png" width="1280" height="560" loading="lazy" alt="Trang thư mục một phiên bản trên ota.bebaos.io.vn: danh sách file ISO, gói deb, changelog, SHA256SUMS kèm kích thước, ngày và mã SHA-256" />
+<figcaption>Thư mục một phiên bản. Cột SHA-256 là mã băm từng file.</figcaption></figure>
+<p>Tên file ISO có dạng <code>bebaos-&lt;bản&gt;-&lt;phiên bản&gt;-amd64.iso</code>, ví dụ <code>bebaos-desktop-1.0.2-amd64.iso</code>.</p>
+<p class="note">ISO khoảng 2GB. Mạng chậm hoặc hay rớt thì dùng <a href="/docs/vi/downloader/">tiện ích BebaOS Tải nhanh</a> cho Chrome / Firefox: tải nhiều luồng, tự thử lại, tự kiểm SHA-256.</p>
+
+<h2>Kiểm chữ ký và mã băm</h2>
+<ol class="steps">
+<li><b>Tải 4 file vào cùng một thư mục</b>File ISO, <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code> và khóa công khai <code>bebaos-archive-keyring.asc</code> ở <a href="https://ota.bebaos.io.vn/keys/">ota.bebaos.io.vn/keys/</a>.</li>
+<li><b>Linux, macOS</b>
+<pre>gpg --import bebaos-archive-keyring.asc
+gpg --verify SHA256SUMS.sig SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</pre>
+<p class="small">Phải thấy <code>Good signature from "BebaOS Release Signing Key"</code> và dòng ISO báo <code>OK</code>. So vân tay khóa với <a href="https://ota.bebaos.io.vn/keys/FINGERPRINT.txt">FINGERPRINT.txt</a>. macOS không có <code>sha256sum</code> thì dùng <code>shasum -a 256 -c --ignore-missing SHA256SUMS</code>.</p></li>
+<li><b>Windows</b>Mở PowerShell trong thư mục tải rồi so kết quả với dòng của ISO trong <code>SHA256SUMS</code>.
+<pre>Get-FileHash .\bebaos-desktop-*.iso -Algorithm SHA256</pre></li>
+</ol>
+<p class="note">Chữ ký báo BAD hoặc mã băm không khớp: không dùng file đó, tải lại từ ota.bebaos.io.vn.</p>

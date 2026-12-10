@@ -1,0 +1,39 @@
+<h1>Updates</h1>
+<p class="sub">Everything BebaOS adds to Debian lives in one signed package, <code>bebaos-core</code>. Each release is a new version of that package. The machine installs it only when the signature is valid.</p>
+
+<h2>Three kinds of release</h2>
+<div class="types">
+<div class="type t-patch"><b>PATCH x.y.Z</b><div class="small">Bug and security fixes. Installed in the background, no reboot.</div></div>
+<div class="type t-minor"><b>MINOR x.Y.0</b><div class="small">New features. Installed in the background, Bé Ba restarts itself.</div></div>
+<div class="type t-major"><b>MAJOR X.0.0</b><div class="small">Big upgrade. You are reminded to reboot afterwards.</div></div>
+</div>
+
+<h2>How to update</h2>
+<ol class="steps">
+<li><b>Automatic (default)</b>The machine checks 15 minutes after boot and every 6 hours. When a new release exists it downloads it, checks the signature, installs it and shows a notification. Debian security fixes are installed at the same time.</li>
+<li><b>Click the update icon</b>On the top bar (Desktop). A Terminal window opens and asks for your password.</li>
+<li><b>Command line</b>
+<pre>sudo beba-ota-update            # check and install
+beba-ota-update --check         # only check
+sudo apt update &amp;&amp; sudo apt upgrade   # regular APT also picks up bebaos-core</pre></li>
+<li><b>Download the package and double-click</b>Open the release folder on <a href="https://ota.bebaos.io.vn/releases/desktop/latest/">ota.bebaos.io.vn</a>, download <code>bebaos-core_*.deb</code> and open it. The installer checks it against the signed list, shows the package name and version, and asks before installing. Unofficial packages are refused.</li>
+</ol>
+
+<h2>Status</h2>
+<pre>cat /var/lib/bebaos/ota-status.json
+systemctl list-timers beba-ota-update.timer
+journalctl -u beba-ota-update -n 50</pre>
+
+<h2>Pausing automatic updates</h2>
+<pre>sudo systemctl disable --now beba-ota-update.timer   # off
+sudo systemctl enable --now beba-ota-update.timer    # on again</pre>
+<p class="note">With automatic updates off the machine also stops getting security fixes on its own. Update by hand regularly.</p>
+
+<h2>The BebaOS APT repository</h2>
+<p><code>bebaos-core</code> adds it for you. For reference, <code>/etc/apt/sources.list.d/bebaos.sources</code>:</p>
+<pre>Types: deb
+URIs: https://repo.bebaos.io.vn/debian
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/bebaos-archive-keyring.gpg</pre>
+<p>Configuration files you changed in <code>/etc</code> are kept when updating.</p>

@@ -1,0 +1,15 @@
+[Unit]
+Description=BebaOS first-boot AI setup (Ollama + Be Ba brain)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/bebaos/.ai-setup-done
+# Live USB chạy trên RAM, không tải 2GB não ở đó
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bebaos-ai-setup
+TimeoutStartSec=3600
+
+[Install]
+WantedBy=multi-user.target

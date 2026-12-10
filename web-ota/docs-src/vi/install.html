@@ -1,0 +1,42 @@
+<h1>Cài đặt</h1>
+<p class="sub">Ghi ISO ra USB, khởi động từ USB, rồi cài vào ổ cứng. Desktop dùng trình cài đồ họa Calamares; Minimal và Server dùng trình cài văn bản của Debian.</p>
+
+<h2>1. Ghi ra USB</h2>
+<p>Cần USB từ 8GB. Mọi dữ liệu trên USB sẽ bị xóa.</p>
+<ul>
+<li><b>Windows, macOS, Linux:</b> balenaEtcher, chọn file ISO, chọn USB, bấm Flash.</li>
+<li><b>Windows với Rufus:</b> khi Rufus hỏi, chọn ghi kiểu <b>DD</b>.</li>
+<li><b>Linux:</b> xem tên USB bằng <code>lsblk</code>, thay <code>/dev/sdX</code> cho đúng. Ghi nhầm ổ là mất dữ liệu ổ đó.</li>
+</ul>
+<pre>sudo dd if=bebaos-desktop-1.0.2-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+<p class="small">Máy ảo (VirtualBox, VMware, Proxmox, KVM): gắn thẳng file ISO vào ổ CD ảo, không cần USB.</p>
+
+<h2>2. Khởi động từ USB</h2>
+<p>Cắm USB, bật máy, nhấn phím chọn thiết bị khởi động (thường F12, F11, F8 hoặc Esc tùy hãng) rồi chọn USB. Máy UEFI có Secure Boot vẫn khởi động được vì BebaOS dùng shim và GRUB có chữ ký của Debian.</p>
+
+<h2>3a. Cài bản Desktop (Calamares)</h2>
+<ol class="steps">
+<li><b>Dùng thử Live USB</b>BebaOS chạy thẳng từ USB, chưa đụng ổ cứng. Tài khoản Live: <code>admin</code>, mật khẩu <code>bebaos</code>.</li>
+<li><b>Mở trình cài</b>Bấm <b>💿 Install OS</b> trên thanh trên cùng.</li>
+<li><b>Chọn ngôn ngữ, múi giờ, bàn phím</b>Múi giờ Việt Nam là <code>Asia/Ho_Chi_Minh</code>. Bàn phím để <b>English (US)</b>; gõ tiếng Việt dùng bộ gõ Unikey có sẵn.</li>
+<li><b>Phân vùng</b>
+<ul>
+<li><b>Xóa cả ổ:</b> ổ trống hoặc không cần giữ gì. Trình cài tự chia.</li>
+<li><b>Cài song song:</b> giữ Windows hoặc hệ khác, kéo thanh chia dung lượng. Menu GRUB sẽ có cả hai hệ.</li>
+<li><b>Thủ công:</b> ổ đã có phân vùng. Gợi ý: phân vùng EFI khoảng 512MB (FAT32, gắn <code>/boot/efi</code>), <code>/</code> 60GB (ext4), <code>/home</code> phần còn lại.</li>
+</ul>
+Máy xách tay nên tích <b>Mã hóa hệ thống</b> (LUKS): mất máy không mất dữ liệu. Mật khẩu mã hóa phải nhớ, quên là không mở được.</li>
+<li><b>Tạo người dùng</b>Đặt tên đăng nhập và mật khẩu riêng. Đây là tài khoản dùng hằng ngày, có quyền <code>sudo</code>.</li>
+<li><b>Cài và khởi động lại</b>Rút USB khi máy báo xong.</li>
+</ol>
+<p class="note">Trí nhớ, khuôn mặt đã học và mô hình của Bé Ba nằm trong <code>/home</code>. Tách <code>/home</code> riêng thì cài lại hệ thống vẫn giữ nguyên.</p>
+
+<h2>3b. Cài bản Minimal / Server (văn bản)</h2>
+<ol class="steps">
+<li><b>Chọn Install trong menu khởi động</b>Trình cài debian-installer chạy ở chế độ văn bản. Dùng phím mũi tên, Tab, Enter.</li>
+<li><b>Ngôn ngữ, vị trí, bàn phím, mạng</b>Máy có DHCP thì tự nhận mạng. VPS IP tĩnh thì nhập IP, gateway, DNS theo nhà cung cấp.</li>
+<li><b>Mật khẩu root và người dùng</b>Đặt mật khẩu mạnh, khác nhau.</li>
+<li><b>Phân vùng</b><b>Guided - use entire disk</b> cho ổ trống (thêm <b>LVM</b> nếu muốn đổi dung lượng về sau, <b>encrypted LVM</b> nếu cần mã hóa). Hoặc <b>Manual</b> nếu tự chia.</li>
+<li><b>Cài GRUB</b>Chọn ổ hệ thống (thường <code>/dev/sda</code> hoặc <code>/dev/vda</code>).</li>
+</ol>
+<p class="small">Trình cài chép đúng hệ thống trên ISO lên ổ, nên máy cài ra là BebaOS (có tường lửa, AppArmor, auditd), không phải Debian trần. Với Server xem tiếp <a href="/docs/vi/server/">Minimal và Server</a> về SSH.</p>

@@ -1,0 +1,27 @@
+<h1>Download and verify</h1>
+<p class="sub">All files live in a folder-style mirror. Each release is a folder with the ISO, the <code>.deb</code> package, <code>CHANGELOG.md</code>, <code>SHA256SUMS</code> and its <code>.sig</code> signature.</p>
+
+<h2>Pick a folder</h2>
+<div class="tbl"><table>
+<tr><th>Edition</th><th>Latest release folder</th></tr>
+<tr><td>Desktop</td><td><a href="https://ota.bebaos.io.vn/releases/desktop/latest/">ota.bebaos.io.vn/releases/desktop/latest/</a></td></tr>
+<tr><td>Minimal</td><td><a href="https://ota.bebaos.io.vn/releases/minimal/latest/">ota.bebaos.io.vn/releases/minimal/latest/</a></td></tr>
+<tr><td>Server</td><td><a href="https://ota.bebaos.io.vn/releases/server/latest/">ota.bebaos.io.vn/releases/server/latest/</a></td></tr>
+</table></div>
+<figure><img src="/img/ota-folder.png" width="1280" height="560" loading="lazy" alt="A release folder on ota.bebaos.io.vn: ISO, deb package, changelog and SHA256SUMS with size, date and SHA-256" />
+<figcaption>A release folder. The SHA-256 column is each file's checksum.</figcaption></figure>
+<p>ISO names look like <code>bebaos-&lt;edition&gt;-&lt;version&gt;-amd64.iso</code>, for example <code>bebaos-desktop-1.0.2-amd64.iso</code>.</p>
+<p class="note">The ISO is about 2GB. On a slow or flaky connection use the <a href="/docs/en/downloader/">BebaOS Fast Download extension</a> for Chrome / Firefox: parallel connections, automatic retries, automatic SHA-256 check.</p>
+
+<h2>Check the signature and checksum</h2>
+<ol class="steps">
+<li><b>Put 4 files in one folder</b>The ISO, <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code> and the public key <code>bebaos-archive-keyring.asc</code> from <a href="https://ota.bebaos.io.vn/keys/">ota.bebaos.io.vn/keys/</a>.</li>
+<li><b>Linux, macOS</b>
+<pre>gpg --import bebaos-archive-keyring.asc
+gpg --verify SHA256SUMS.sig SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</pre>
+<p class="small">You must see <code>Good signature from "BebaOS Release Signing Key"</code> and <code>OK</code> on the ISO line. Compare the key fingerprint with <a href="https://ota.bebaos.io.vn/keys/FINGERPRINT.txt">FINGERPRINT.txt</a>. macOS has no <code>sha256sum</code>; use <code>shasum -a 256 -c --ignore-missing SHA256SUMS</code>.</p></li>
+<li><b>Windows</b>Open PowerShell in the download folder and compare the result with the ISO line in <code>SHA256SUMS</code>.
+<pre>Get-FileHash .\bebaos-desktop-*.iso -Algorithm SHA256</pre></li>
+</ol>
+<p class="note">If the signature is BAD or the checksum does not match, do not use the file. Download it again from ota.bebaos.io.vn.</p>

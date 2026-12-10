@@ -1,0 +1,40 @@
+<h1>Minimal and Server</h1>
+<p class="sub">Two command-line editions with no GUI and no Bé Ba. Server adds SSH, cloud-init, time sync and the VM guest agent for VPS use.</p>
+
+<div class="tbl"><table>
+<tr><th></th><th>Minimal</th><th>Server</th></tr>
+<tr><td>Tools</td><td>vim, git, tmux, rsync, wget, btop, ssh client</td><td>openssh-server, unattended-upgrades, cloud-init, chrony, qemu-guest-agent, btop</td></tr>
+<tr><td>Security</td><td>nftables firewall blocking all incoming connections, AppArmor, auditd</td><td>Same as Minimal, but the firewall opens SSH port 22</td></tr>
+<tr><td>Updates</td><td>Debian APT</td><td>Debian APT, security fixes installed automatically (unattended-upgrades)</td></tr>
+</table></div>
+
+<h2>SSH on Server</h2>
+<p>Server opens port 22 in the firewall, so after installing you can SSH in with the account created during installation. All other ports stay closed.</p>
+<p class="note">The Server <b>1.0.2</b> ISO does not open port 22 yet. On that release, log in through the console (on a VPS: the Console / VNC button in your provider's panel) and do step 1 before closing the console.</p>
+<ol class="steps">
+<li><b>1.0.2 only: open port 22</b>Edit <code>/etc/nftables.conf</code>; inside <code>chain input</code>, below <code>ct state invalid drop</code>, add:
+<pre>tcp dport 22 accept</pre>
+<pre>sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables
+sudo systemctl enable --now ssh</pre></li>
+<li><b>Use keys, disable passwords</b>On your own computer:
+<pre>ssh-keygen -t ed25519
+ssh-copy-id your-user@SERVER_IP</pre>
+Once key login works, disable password login on the server:
+<pre>echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-bebaos.conf
+echo 'PermitRootLogin no' | sudo tee -a /etc/ssh/sshd_config.d/10-bebaos.conf
+sudo systemctl restart ssh</pre></li>
+</ol>
+
+<h2>Updates</h2>
+<pre>sudo apt update &amp;&amp; sudo apt full-upgrade</pre>
+<p>Server installs Debian security fixes daily. Turn on / off: <code>sudo dpkg-reconfigure unattended-upgrades</code>. What was installed: <code>cat /var/log/unattended-upgrades/unattended-upgrades.log</code>.</p>
+
+<h2>VPS and cloud-init</h2>
+<ul>
+<li>If your provider supports cloud-init (user-data), it sets the host name, SSH keys and network on first boot.</li>
+<li><code>qemu-guest-agent</code> lets the VPS panel (Proxmox, KVM) shut down and snapshot the machine cleanly.</li>
+<li>Time is synced with chrony: <code>chronyc tracking</code>.</li>
+</ul>
+
+<h2>Adding services</h2>
+<p>Install a web server, database and so on as on regular Debian (<code>sudo apt install nginx</code>), then open only the ports you need in <code>/etc/nftables.conf</code> as above. See also <a href="/docs/en/security/">Security</a>.</p>

@@ -1,0 +1,46 @@
+#!/bin/sh
+set -e
+UNITS="beba-ai.service bebaos-ai-setup.service bebaos-cache-clean.timer beba-ota-update.timer"
+
+if [ "$1" = configure ]; then
+    # ISO 1.0.1/1.0.2 chép os-release thành file thường: đưa về liên kết như Debian chuẩn
+    [ -L /etc/os-release ] || ln -sf ../usr/lib/os-release /etc/os-release
+    # Máy cài từ ISO cũ có lệnh ở /usr/local/bin (greetd đang gọi): thay bằng liên kết tới bản trong gói
+    for c in start-bebaos-session.sh beba-security-level bebaos-cache-clean beba-ota-update bebaos-ai-setup; do
+        if [ -f "/usr/local/bin/$c" ] && [ ! -L "/usr/local/bin/$c" ]; then ln -sf "/usr/bin/$c" "/usr/local/bin/$c"; fi
+    done
+    mkdir -p /var/lib/bebaos
+    # Bé Ba gác cổng đọc nhật ký đăng nhập (journalctl) dưới user admin: cần nhóm systemd-journal
+    if id admin >/dev/null 2>&1 && getent group systemd-journal >/dev/null; then usermod -aG systemd-journal admin || true; fi
+
+    # Python của Bé Ba chỉ nằm trong venv riêng. Lúc build ISO có dấu /etc/bebaos/defer-venv: để lần khởi động đầu
+    # có mạng mới cài (bebaos-ai-setup), ISO nhẹ đi gần 2GB và Live USB không phải mang thứ nó không dùng.
+    if [ ! -f /etc/bebaos/defer-venv ]; then
+        /usr/bin/bebaos-venv-sync
+    fi
+
+    # Bật dịch vụ lần đầu; lần nâng cấp giữ nguyên lựa chọn bật/tắt của người dùng
+    for u in $UNITS; do
+        if deb-systemd-helper debian-installed "$u"; then
+            if deb-systemd-helper --quiet was-enabled "$u"; then deb-systemd-helper enable "$u" >/dev/null || true
+            else deb-systemd-helper update-state "$u" >/dev/null || true; fi
+        else
+            deb-systemd-helper enable "$u" >/dev/null || true
+        fi
+    done
+
+    if [ -d /run/systemd/system ]; then   # máy đang chạy (không phải chroot lúc build ISO)
+        systemctl daemon-reload
+        deb-systemd-invoke try-restart beba-ai.service >/dev/null || true
+        deb-systemd-invoke start bebaos-cache-clean.timer beba-ota-update.timer >/dev/null || true
+        sysctl -q --system >/dev/null 2>&1 || true
+        udevadm control --reload >/dev/null 2>&1 || true
+        if aa-enabled -q 2>/dev/null; then apparmor_parser -r -T -W /etc/apparmor.d/opt.beba-ai.beba_daemon >/dev/null 2>&1 || true; fi
+        # Bé Ba chạy dưới user: khởi động lại trong các phiên đang mở để nhận mã mới
+        for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}'); do
+            u=$(id -nu "$uid" 2>/dev/null) || continue
+            systemctl --machine="$u@" --user try-restart beba-voice.service >/dev/null 2>&1 || true
+        done
+    fi
+fi
+exit 0

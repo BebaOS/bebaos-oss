@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=BebaOS Package Installer
+Name[vi]=Cài gói BebaOS
+Comment=Install a downloaded .deb package
+Comment[vi]=Cài gói .deb vừa tải về
+Exec=foot -T "BebaOS Package Installer" /usr/bin/bebaos-install-deb %f
+Icon=system-software-install
+MimeType=application/vnd.debian.binary-package;
+NoDisplay=true
+Terminal=false

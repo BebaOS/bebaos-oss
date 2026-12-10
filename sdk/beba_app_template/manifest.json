@@ -1,0 +1,11 @@
+{
+  "name": "com.bebaos.sample-app",
+  "version": "1.0.0",
+  "entrypoint": "bin/app",
+  "sandbox": {
+    "network": false,
+    "filesystem": "readonly",
+    "wayland": true
+  },
+  "locales": ["en_US", "vi_VN"]
+}

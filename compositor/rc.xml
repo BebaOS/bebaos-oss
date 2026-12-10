@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>6</gap>
+    <adaptiveSync>yes</adaptiveSync>
+  </core>
+
+  <theme>
+    <name>BebaOS-Dark</name>
+    <cornerRadius>10</cornerRadius>
+    <font name="Inter" size="10" />
+  </theme>
+
+  <keyboard>
+    <default />
+    <!-- Mở launcher kiểu Spotlight (Super + Space) -->
+    <keybind key="W-space">
+      <action name="Execute" command="fuzzel" />
+    </keybind>
+    <!-- Mở Terminal -->
+    <keybind key="W-Return">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <!-- Bé Ba: thu nhỏ / toàn màn hình HUD (mở lại nếu đã đóng) -->
+    <keybind key="W-b">
+      <action name="Execute" command="beba-hud toggle" />
+    </keybind>
+    <!-- Đóng cửa sổ -->
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+  </keyboard>
+
+  <!-- HUD Bé Ba mở ra ở dạng thu nhỏ, góc dưới phải, luôn nổi trên cùng; kéo viền để đổi kích thước -->
+  <windowRules>
+    <windowRule identifier="beba-hud">
+      <action name="ResizeTo" width="520" height="190" />
+      <action name="MoveToEdge" direction="right" snapWindows="no" />
+      <action name="MoveToEdge" direction="down" snapWindows="no" />
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+  </windowRules>
+</labwc_config>

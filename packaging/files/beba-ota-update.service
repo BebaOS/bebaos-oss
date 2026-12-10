@@ -1,0 +1,12 @@
+[Unit]
+Description=BebaOS OTA update (signed manifest + APT from repo.bebaos.io.vn)
+Wants=network-online.target
+After=network-online.target
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/beba-ota-update
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

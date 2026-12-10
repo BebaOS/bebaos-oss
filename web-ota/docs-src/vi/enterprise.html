@@ -1,0 +1,69 @@
+<h1>BebaOS Enterprise</h1>
+<p class="sub">Bản cho doanh nghiệp: giữ mọi lớp bảo mật của BebaOS, thêm license theo máy, quét mã độc định kỳ, cách ly, tự vá có snapshot, ứng dụng SOC, Bé Ba AI SOC, cụm Kubernetes và web panel.</p>
+<p class="note"><b>Bản xem trước.</b> Mã nguồn đã có nhưng ISO Enterprise chưa được thử trên máy thật. Trang này mô tả cách dùng dự kiến; mua và giá ở <a href="https://pay.bebaos.io.vn/product">pay.bebaos.io.vn</a>.</p>
+
+<h2>Cài đặt</h2>
+<ol class="steps">
+<li><b>Tải ISO Enterprise</b>Từ cổng khách hàng sau khi mua (chưa mở). Kiểm SHA256 và chữ ký như <a href="/docs/vi/download/">bản thường</a>.</li>
+<li><b>Cài bằng trình cài văn bản</b>ISO Enterprise chỉ để cài, không có phiên Live. Trình cài bắt anh tự đặt mật khẩu root (để trống thì khóa root, dùng sudo) và tạo tài khoản quản trị. <b>Không có mật khẩu mặc định</b>; tài khoản <code>admin</code> có sẵn trong ảnh bị khóa và không tự đăng nhập.</li>
+<li><b>Kích hoạt license</b> (máy có Internet):
+<pre>sudo bebaos-license activate BEBA-XXXXX-XXXXX-XXXXX-XXXXX
+bebaos-license status</pre>
+Key nằm trong file PDF gửi qua email sau khi thanh toán (link tải 1 lần, hết hạn sau 2 giờ). Mạng cách ly: <code>bebaos-license request -o yeu-cau.json</code>, gửi file cho bộ phận hỗ trợ để nhận <code>license.json</code>, rồi <code>sudo bebaos-license activate license.json</code>.</li>
+</ol>
+
+<h2>Quét mã độc, cách ly, tự vá</h2>
+<div class="tbl"><table>
+<tr><th>Việc</th><th>Lệnh</th><th>Ghi chú</th></tr>
+<tr><td>Quét ngay</td><td><code>sudo bebaos-scan run</code></td><td>Tự chạy mỗi 4-6 tiếng (ClamAV + luật YARA), chạy nền nhẹ</td></tr>
+<tr><td>Tiến trình quét</td><td><code>bebaos-scan status</code></td><td>Số file đã quét, phát hiện, file đang quét</td></tr>
+<tr><td>Kho cách ly</td><td><code>sudo bebaos-scan list</code></td><td>File nghi ngờ được chuyển vào, không xóa</td></tr>
+<tr><td>Khôi phục / xóa hẳn</td><td><code>sudo bebaos-scan restore ID</code> / <code>delete ID --yes</code></td><td>File hệ thống không bao giờ bị di chuyển, chỉ cảnh báo</td></tr>
+<tr><td>Vá bảo mật</td><td><code>sudo bebaos-autopatch run</code></td><td>Tự chạy mỗi ngày, chỉ bản vá bảo mật Debian, chụp snapshot Btrfs trước và sau</td></tr>
+<tr><td>Lùi lần vá</td><td><code>sudo bebaos-autopatch rollback --yes</code></td><td>Cần ổ hệ thống Btrfs + snapper</td></tr>
+</table></div>
+<p>Cấu hình thư mục quét và chính sách vá: <code>/etc/bebaos/soc.conf</code>. Luật YARA riêng của doanh nghiệp: thêm file <code>.yar</code> vào <code>/etc/bebaos/yara/</code> (luật tên <code>Q_</code> cách ly, <code>A_</code> chỉ cảnh báo).</p>
+
+<h2>Ứng dụng BebaOS SOC</h2>
+<p>Mở <b>BebaOS SOC</b> trong trình khởi chạy (ứng dụng máy tính, không phải trang web, không mở cổng mạng). Các tab: Tổng quan, Nhật ký, Cách ly, Đề xuất AI, Terminal. Quyền theo nhóm: <code>bebaos-soc</code> xem, <code>bebaos-soc-admin</code> thao tác (người có sudo tự vào nhóm khi cài).</p>
+<pre>sudo usermod -aG bebaos-soc,bebaos-soc-admin ten-user</pre>
+
+<h2>Bé Ba AI SOC</h2>
+<p>Bé Ba theo dõi nhật ký, tra kho kiến thức của doanh nghiệp và <b>đề xuất</b> hành động; dịch vụ SOC quyết định theo 3 mức:</p>
+<div class="tbl"><table>
+<tr><th>Mức</th><th>Hành động</th></tr>
+<tr><td>Tự động (tối đa 30 lần/giờ)</td><td>Chặn IP tối đa 60 phút, cách ly file</td></tr>
+<tr><td>Chờ quản trị viên duyệt</td><td>Chặn IP dài hạn, vá ngay, khôi phục file</td></tr>
+<tr><td>Cấm</td><td>Mọi việc khác: xóa dữ liệu, tắt tường lửa / audit, đổi mật khẩu, chạy lệnh tùy ý</td></tr>
+</table></div>
+<p>Kho kiến thức: <code>bebaos-rag import-dir /thu-muc-quy-trinh</code>, tìm <code>bebaos-rag search "câu hỏi"</code>, chấm điểm và sửa <code>bebaos-rag feedback ID up|down --note "cách đúng"</code>. Báo cáo ngày: <code>sudo beba-soc-agent report</code>. Khi dùng gói AI, mô hình ngôn ngữ chỉ viết tóm tắt và trả lời câu hỏi, không tự chọn hành động.</p>
+
+<h2>Gói AI: Bé Ba chạy Llama 3.1 8B trên GPU</h2>
+<p>Cần máy đã cài (không phải Live), license có gói AI, Internet lần đầu (tải khoảng 5 GB) và nên có GPU NVIDIA từ 8 GB VRAM.</p>
+<pre>bebaos-llm check
+sudo bebaos-llm install
+bebaos-llm ask "Máy bị dò mật khẩu SSH thì làm gì?"</pre>
+<p><code>install</code> tự cài driver NVIDIA nếu thiếu (cần bật kho non-free; cài xong khởi động lại rồi chạy lại lệnh), cài Ollama (kiểm SHA256, chỉ nghe 127.0.0.1) và mô hình Llama 3.1 8B. Trong ứng dụng SOC có tab <b>Hỏi Bé Ba</b>: trả lời theo ngôn ngữ câu hỏi, dựa trên kho kiến thức của doanh nghiệp và ghi nguồn. Llama 3.1 theo giấy phép Llama 3.1 Community License ("Built with Llama").</p>
+
+<h2>Gói AI-train: Bé Ba học từ dữ liệu của doanh nghiệp</h2>
+<pre>sudo bebaos-train setup
+sudo bebaos-train export /srv/train/lan1
+sudo HF_TOKEN=... bebaos-train run /srv/train/lan1
+sudo bebaos-train deploy /srv/train/lan1</pre>
+<p>Huấn luyện LoRA 4-bit (PyTorch trên CUDA) từ quy trình nội bộ và các bản sửa của người dùng; cần tối thiểu 20 mẫu và GPU khoảng 16 GB VRAM trở lên. Mô hình gốc trên Hugging Face cần chấp nhận giấy phép của Meta và token (<code>HF_TOKEN</code>). Mô hình mới chỉ được nạp khi tốt hơn mô hình gốc trên tập giữ lại (<code>eval.json</code>); quay lại bản gốc: <code>sudo bebaos-llm use llama3.1:8b</code>.</p>
+
+<h2>Cụm Kubernetes</h2>
+<pre>sudo bebaos-cluster init --vip 10.0.0.100 --iface eth0 --cidr 10.0.0.0/24 --lb-range 10.0.0.200-10.0.0.220
+sudo bebaos-cluster join --server 10.0.0.100 --token-file token.txt --cidr 10.0.0.0/24 --role agent
+sudo bebaos-cluster hpa ten-namespace ten-deployment --min 2 --max 10
+sudo bebaos-cluster status</pre>
+<p>RKE2 hồ sơ CIS (tải có kiểm SHA256), IP ảo cho control plane (kube-vip), IP dịch vụ (MetalLB), tự tăng container khi CPU hoặc RAM vượt 80%. Ứng dụng cần đặt <code>resources.requests</code> để HPA tính được. Vá cuốn chiếu: <code>sudo bebaos-cluster patch-node TEN-NODE</code>.</p>
+
+<h2>Web panel</h2>
+<pre>sudo bebaos-webpanel enable
+sudo bebaos-webpanel add shop.cong-ty.vn --type php
+sudo bebaos-webpanel add api.cong-ty.vn --type java --app /opt/api/app.jar
+sudo bebaos-webpanel add erp.cong-ty.vn --type aspnet --app /opt/erp/Erp.dll
+sudo bebaos-webpanel ssl shop.cong-ty.vn --email it@cong-ty.vn
+sudo bebaos-webpanel waf shop.cong-ty.vn on</pre>
+<p>Hỗ trợ trang tĩnh, PHP, proxy, Java (jar), ASP.NET Core. Ứng dụng .aspx cũ (.NET Framework) không chạy trên Linux, cần chuyển sang ASP.NET Core.</p>

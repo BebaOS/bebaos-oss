@@ -1,0 +1,2 @@
+# cài bằng: pip install --no-deps -r requirements-linux-nodeps.txt (xem requirements-linux.txt)
+vieneu

@@ -1,0 +1,12 @@
+[Hotkey]
+# Phim doi tieng Anh <-> tieng Viet
+TriggerKeys=Control+space
+EnumerateWithTriggerKeys=True
+
+[Hotkey/AltTriggerKeys]
+0=Shift+Shift_L
+
+[Behavior]
+ActiveByDefault=False
+ShareInputState=All
+PreeditEnabledByDefault=True

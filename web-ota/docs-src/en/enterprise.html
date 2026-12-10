@@ -1,0 +1,69 @@
+<h1>BebaOS Enterprise</h1>
+<p class="sub">The business edition: every BebaOS security layer plus per-machine licensing, scheduled malware scanning, quarantine, snapshot-safe patching, the SOC app, Be Ba AI SOC, a Kubernetes cluster and a web panel.</p>
+<p class="note"><b>Preview.</b> The source code exists but the Enterprise ISO has not been tested on real hardware yet. This page describes the intended use; purchase and pricing at <a href="https://pay.bebaos.io.vn/product">pay.bebaos.io.vn</a>.</p>
+
+<h2>Installation</h2>
+<ol class="steps">
+<li><b>Download the Enterprise ISO</b>From the customer portal after purchase (not open yet). Verify SHA256 and the signature as for the <a href="/docs/en/download/">regular editions</a>.</li>
+<li><b>Install with the text installer</b>The Enterprise ISO is install-only, with no Live session. The installer makes you set the root password (leave it empty to lock root and use sudo) and create an admin account. <b>There is no default password</b>; the built-in <code>admin</code> account is locked and never logs in automatically.</li>
+<li><b>Activate the license</b> (machine online):
+<pre>sudo bebaos-license activate BEBA-XXXXX-XXXXX-XXXXX-XXXXX
+bebaos-license status</pre>
+The key is in the PDF sent by email after payment (one-time link, expires in 2 hours). Air-gapped networks: <code>bebaos-license request -o request.json</code>, send the file to support to receive <code>license.json</code>, then <code>sudo bebaos-license activate license.json</code>.</li>
+</ol>
+
+<h2>Scanning, quarantine, patching</h2>
+<div class="tbl"><table>
+<tr><th>Task</th><th>Command</th><th>Notes</th></tr>
+<tr><td>Scan now</td><td><code>sudo bebaos-scan run</code></td><td>Runs automatically every 4-6 hours (ClamAV + YARA rules) at low priority</td></tr>
+<tr><td>Scan progress</td><td><code>bebaos-scan status</code></td><td>Files scanned, detections, current file</td></tr>
+<tr><td>Quarantine</td><td><code>sudo bebaos-scan list</code></td><td>Suspicious files are moved there, never deleted</td></tr>
+<tr><td>Restore / delete</td><td><code>sudo bebaos-scan restore ID</code> / <code>delete ID --yes</code></td><td>System files are never moved, only reported</td></tr>
+<tr><td>Security patching</td><td><code>sudo bebaos-autopatch run</code></td><td>Runs daily, Debian security updates only, Btrfs snapshots before and after</td></tr>
+<tr><td>Roll back a patch</td><td><code>sudo bebaos-autopatch rollback --yes</code></td><td>Needs a Btrfs system disk with snapper</td></tr>
+</table></div>
+<p>Scan folders and patch policy: <code>/etc/bebaos/soc.conf</code>. Your own YARA rules: add <code>.yar</code> files to <code>/etc/bebaos/yara/</code> (rules named <code>Q_</code> quarantine, <code>A_</code> only alert).</p>
+
+<h2>BebaOS SOC app</h2>
+<p>Open <b>BebaOS SOC</b> from the launcher (a desktop app, not a web page, no network port). Tabs: Overview, Logs, Quarantine, AI proposals, Terminal. Permissions by group: <code>bebaos-soc</code> view, <code>bebaos-soc-admin</code> act (sudo users are added at install).</p>
+<pre>sudo usermod -aG bebaos-soc,bebaos-soc-admin user-name</pre>
+
+<h2>Be Ba AI SOC</h2>
+<p>Be Ba watches the logs, searches your knowledge base and <b>proposes</b> actions; the SOC service decides in 3 tiers:</p>
+<div class="tbl"><table>
+<tr><th>Tier</th><th>Actions</th></tr>
+<tr><td>Automatic (max 30 per hour)</td><td>Block an IP for up to 60 minutes, quarantine a file</td></tr>
+<tr><td>Needs admin approval</td><td>Long IP block, patch now, restore a file</td></tr>
+<tr><td>Forbidden</td><td>Everything else: deleting data, disabling firewall / audit, changing passwords, running arbitrary commands</td></tr>
+</table></div>
+<p>Knowledge base: <code>bebaos-rag import-dir /procedures-folder</code>, search <code>bebaos-rag search "question"</code>, rate and correct <code>bebaos-rag feedback ID up|down --note "the right way"</code>. Daily report: <code>sudo beba-soc-agent report</code>. With the AI module, the language model only writes summaries and answers questions; it never chooses actions.</p>
+
+<h2>AI module: Be Ba on Llama 3.1 8B (GPU)</h2>
+<p>Requires an installed system (not Live), a license with the AI module, Internet for the first setup (about 5 GB) and ideally an NVIDIA GPU with 8 GB VRAM or more.</p>
+<pre>bebaos-llm check
+sudo bebaos-llm install
+bebaos-llm ask "What should I do about SSH brute force?"</pre>
+<p><code>install</code> installs the NVIDIA driver if missing (needs Debian non-free enabled; reboot and run it again), Ollama (SHA256-verified, listening on 127.0.0.1 only) and Llama 3.1 8B. The SOC app has an <b>Ask Be Ba</b> tab that answers in the language of the question, grounded in your knowledge base with sources. Llama 3.1 is under the Llama 3.1 Community License ("Built with Llama").</p>
+
+<h2>AI-train module: Be Ba learns from your data</h2>
+<pre>sudo bebaos-train setup
+sudo bebaos-train export /srv/train/run1
+sudo HF_TOKEN=... bebaos-train run /srv/train/run1
+sudo bebaos-train deploy /srv/train/run1</pre>
+<p>4-bit LoRA training (PyTorch on CUDA) from your internal procedures and user corrections; needs at least 20 samples and a GPU with about 16 GB VRAM or more. The base model on Hugging Face requires accepting Meta's license and a token (<code>HF_TOKEN</code>). The new model is only deployed if it beats the base model on a held-out set (<code>eval.json</code>); revert with <code>sudo bebaos-llm use llama3.1:8b</code>.</p>
+
+<h2>Kubernetes cluster</h2>
+<pre>sudo bebaos-cluster init --vip 10.0.0.100 --iface eth0 --cidr 10.0.0.0/24 --lb-range 10.0.0.200-10.0.0.220
+sudo bebaos-cluster join --server 10.0.0.100 --token-file token.txt --cidr 10.0.0.0/24 --role agent
+sudo bebaos-cluster hpa my-namespace my-deployment --min 2 --max 10
+sudo bebaos-cluster status</pre>
+<p>RKE2 with the CIS profile (downloaded with SHA256 verification), a virtual IP for the control plane (kube-vip), service IPs (MetalLB), and automatic scaling when CPU or RAM passes 80%. Workloads need <code>resources.requests</code> for the HPA to work. Rolling patching: <code>sudo bebaos-cluster patch-node NODE-NAME</code>.</p>
+
+<h2>Web panel</h2>
+<pre>sudo bebaos-webpanel enable
+sudo bebaos-webpanel add shop.example.com --type php
+sudo bebaos-webpanel add api.example.com --type java --app /opt/api/app.jar
+sudo bebaos-webpanel add erp.example.com --type aspnet --app /opt/erp/Erp.dll
+sudo bebaos-webpanel ssl shop.example.com --email it@example.com
+sudo bebaos-webpanel waf shop.example.com on</pre>
+<p>Supports static sites, PHP, reverse proxy, Java (jar) and ASP.NET Core. Legacy .aspx apps (.NET Framework) do not run on Linux and need porting to ASP.NET Core.</p>

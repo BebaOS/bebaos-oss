@@ -1,0 +1,11 @@
+# BebaOS Greetd Configuration (Auto-starts Wayland GUI as non-root 'admin')
+[terminal]
+vt = 1
+
+[initial_session]
+command = "/usr/bin/start-bebaos-session.sh"
+user = "admin"
+
+[default_session]
+command = "agreety --cmd /usr/bin/start-bebaos-session.sh"
+user = "admin"

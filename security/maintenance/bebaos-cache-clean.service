@@ -1,0 +1,6 @@
+[Unit]
+Description=BebaOS System Cache & Log Optimizer
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bebaos-cache-clean

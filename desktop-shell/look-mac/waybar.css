@@ -1,0 +1,29 @@
+/* BebaOS Desktop kieu macOS (che do toi): thanh menu mong o tren, Dock noi o duoi. Wayfire lam mo nen phia sau. */
+* { font-family: "Inter", "FontAwesome", sans-serif; font-size: 13px; border: none; border-radius: 0; min-height: 0; }
+tooltip { background: rgba(30, 31, 36, 0.94); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; }
+tooltip label { color: #f2f2f7; }
+
+/* Thanh menu */
+window#waybar.menubar { background: rgba(22, 24, 30, 0.55); color: #f2f2f7; }
+window#waybar.menubar > box { padding: 0 10px; }
+window#waybar.menubar label, window#waybar.menubar #tray { padding: 0 8px; }
+#custom-beba-menu { font-weight: 700; padding: 0 12px 0 6px; }
+#custom-install-os { color: #0a84ff; font-weight: 600; }
+#custom-beba-menu:hover, #custom-beba-ai:hover, #network:hover, #pulseaudio:hover, #clock:hover {
+  background: rgba(255, 255, 255, 0.14); border-radius: 6px; }
+#battery.warning { color: #ffd60a; }
+#battery.critical { color: #ff453a; }
+
+/* Dock: nen trong suot, chi khoi giua la "khay kinh" bo tron */
+window#waybar.dock { background: transparent; }
+window#waybar.dock .modules-center {
+  background: rgba(40, 42, 50, 0.55); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 6px 8px; }
+window#waybar.dock #image { padding: 0 5px; }
+window#waybar.dock #image:hover { background: rgba(255, 255, 255, 0.10); border-radius: 12px; }
+#custom-sep { min-width: 1px; margin: 8px 8px; background: rgba(255, 255, 255, 0.25); }
+#taskbar button { padding: 0 5px; border-radius: 12px;
+  /* cham sang duoi icon = ung dung dang mo, nhu Dock macOS */
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.85) 2px, transparent 2.5px);
+  background-size: 6px 6px; background-position: center bottom; background-repeat: no-repeat; }
+#taskbar button:hover { background-color: rgba(255, 255, 255, 0.10); }
+#taskbar button.active { background-color: rgba(255, 255, 255, 0.16); }

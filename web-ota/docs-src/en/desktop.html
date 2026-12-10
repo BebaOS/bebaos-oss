@@ -1,0 +1,46 @@
+<h1>The desktop</h1>
+<p class="sub">Desktop uses labwc (Wayland), a Waybar top bar, a Spotlight-style launcher and Bé Ba's JARVIS HUD.</p>
+
+<h2>Keyboard shortcuts</h2>
+<div class="tbl"><table>
+<tr><th>Keys</th><th>Action</th></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Space</kbd></td><td>Open the app launcher (type a name, press Enter)</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Enter</kbd></td><td>Open a Terminal (foot)</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>B</kbd></td><td>Show / hide Bé Ba's HUD</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Q</kbd></td><td>Close the focused window</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Space</kbd></td><td>Switch English / Vietnamese typing</td></tr>
+</table></div>
+<p class="small"><kbd>Super</kbd> is the Windows or Command key.</p>
+
+<h2>Top bar</h2>
+<ul>
+<li><b>🛡️ BebaOS:</b> opens the app launcher.</li>
+<li><b>💿 Install OS:</b> Live USB only, opens the installer.</li>
+<li>Center: time and date.</li>
+<li><b>Update icon:</b> <code>✓</code> up to date, <code>⬆</code> update available, <code>⚠</code> error, <code>⟳</code> reboot needed. Click to update now (asks for your password).</li>
+<li><b>🔒 MAC: ON:</b> AppArmor and the firewall are active.</li>
+<li><b>🧠 Bé Ba:</b> shrink / enlarge the HUD.</li>
+<li>Network (📶 Wi-Fi name, 🌐 wired, ⚠️ Offline), volume, app tray.</li>
+</ul>
+
+<h2>Included apps</h2>
+<div class="tbl"><table>
+<tr><th>Task</th><th>App</th></tr>
+<tr><td>Web</td><td>Chromium</td></tr>
+<tr><td>Office</td><td>LibreOffice Writer, Calc, Impress (Vietnamese UI available)</td></tr>
+<tr><td>Files</td><td>Thunar, File Roller (archives)</td></tr>
+<tr><td>Viewing / editing</td><td>Evince (PDF), Ristretto (images), VLC (video), Mousepad (text)</td></tr>
+<tr><td>System</td><td>btop (resources), pavucontrol (detailed audio), Galculator, nmtui (network)</td></tr>
+</table></div>
+
+<h2>Installing more software</h2>
+<pre>sudo apt install package-name</pre>
+<p>Flatpak apps (Flathub) work too:</p>
+<pre>flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install flathub org.mozilla.firefox</pre>
+<p>A <code>.deb</code> file downloaded from the web: double-click it. The installer asks before installing.</p>
+
+<h2>Screenshots</h2>
+<pre>grim ~/Pictures/screen.png
+grim -g "$(slurp)" ~/Pictures/region.png</pre>
+<p>Or say "Bé Ba chụp màn hình" (take a screenshot).</p>

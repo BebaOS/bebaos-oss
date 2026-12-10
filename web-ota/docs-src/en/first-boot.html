@@ -1,0 +1,22 @@
+<h1>After installing</h1>
+<p class="sub">What to do on the first boot.</p>
+
+<ol class="steps">
+<li><b>Change the default passwords</b>The ISO ships with <code>admin</code> / <code>bebaos</code> and <code>root</code> / <code>toor</code>, identical on every machine. If your installed system still has these accounts, change them now:
+<pre>passwd
+sudo passwd root</pre>
+<p class="small">If you do not use <code>admin</code>, lock it: <code>sudo passwd -l admin</code> (after you can log in with your own account).</p></li>
+<li><b>Connect to the network</b>Wired networks connect automatically. For Wi-Fi open a Terminal and run <code>nmtui</code> (arrow-key menu). From the command line:
+<pre>nmcli device wifi list
+nmcli device wifi connect "WIFI_NAME" password "PASSWORD"</pre></li>
+<li><b>Bé Ba's AI (Desktop)</b>On the first boot with internet, the machine installs Bé Ba's Python libraries, Ollama and a language model of about 2GB. This runs once. Follow it with:
+<pre>journalctl -u bebaos-ai-setup -f</pre>
+<p class="small">If the network dropped midway, run it again: <code>sudo systemctl restart bebaos-ai-setup</code>.</p></li>
+<li><b>Typing Vietnamese</b>fcitx5 + Unikey is enabled. <kbd>Ctrl</kbd>+<kbd>Space</kbd> switches between English and Vietnamese. Change the typing method (Telex, VNI) in <code>fcitx5-configtool</code>.</li>
+<li><b>First update</b>
+<pre>sudo beba-ota-update
+sudo apt update &amp;&amp; sudo apt full-upgrade</pre></li>
+<li><b>Time zone, host name (if needed)</b>
+<pre>sudo timedatectl set-timezone Asia/Ho_Chi_Minh
+sudo hostnamectl set-hostname my-machine</pre></li>
+</ol>

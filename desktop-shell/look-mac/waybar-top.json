@@ -1,0 +1,62 @@
+{
+  "name": "menubar",
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 4,
+  "modules-left": ["custom/beba-menu", "custom/install-os"],
+  "modules-center": [],
+  "modules-right": ["custom/ota", "custom/beba-ai", "tray", "network", "pulseaudio", "battery", "clock"],
+
+  "custom/beba-menu": {
+    "format": "BebaOS",
+    "on-click": "fuzzel",
+    "tooltip": true,
+    "tooltip-format": "Mở ứng dụng (Super+Space)"
+  },
+  "custom/install-os": {
+    "exec": "echo 'Cài đặt BebaOS'",
+    "exec-if": "grep -q boot=live /proc/cmdline",
+    "interval": "once",
+    "on-click": "bebaos-install",
+    "tooltip": true,
+    "tooltip-format": "Cài BebaOS vào ổ đĩa (Calamares)"
+  },
+  "custom/ota": {
+    "exec": "bebaos-ota-status",
+    "return-type": "json",
+    "interval": 300,
+    "on-click": "foot -T 'BebaOS Update' sh -c 'pkexec beba-ota-update; echo; echo Enter de dong; read x'",
+    "tooltip": true
+  },
+  "custom/beba-ai": {
+    "format": "Bé Ba",
+    "on-click": "beba-hud toggle",
+    "tooltip": true,
+    "tooltip-format": "Bé Ba: thu nhỏ / toàn màn hình (Super+B)"
+  },
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "",
+    "format-disconnected": " !",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname} {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+  "pulseaudio": {
+    "format": "",
+    "format-muted": "",
+    "tooltip-format": "Âm lượng {volume}%",
+    "on-click": "pavucontrol"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "format-charging": " {capacity}%"
+  },
+  "clock": {
+    "format": "{:%a %d/%m  %H:%M}",
+    "tooltip-format": "{:%A, %d/%m/%Y}"
+  },
+  "tray": { "icon-size": 16, "spacing": 8 }
+}

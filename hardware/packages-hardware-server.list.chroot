@@ -1,0 +1,10 @@
+# Phần cứng máy chủ: nhân, vi mã CPU, firmware mạng có dây/không dây phổ biến, NVMe. Không firmware đồ họa/âm thanh.
+linux-image-amd64
+intel-microcode
+amd64-microcode
+firmware-linux-free
+firmware-realtek
+firmware-bnx2
+nvme-cli
+pciutils
+usbutils

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Bấm đúp file .deb (tải từ bebaos.io.vn hoặc nơi khác) là mở cửa sổ này: xem gói là gì, kiểm tra, rồi cài bằng apt.
+# Gói bebaos-* phải khớp SHA-256 trong danh sách đã ký trên ota.bebaos.io.vn, không khớp thì từ chối.
+set -uo pipefail
+DEB="${1:-}"
+SUMS_URL="https://ota.bebaos.io.vn/SHA256SUMS"
+KEYRING=/usr/share/keyrings/bebaos-archive-keyring.gpg
+pause() { echo; read -r -p "Nhấn Enter để đóng..." _; }
+die() { echo "✕ $*"; pause; exit 1; }
+
+[ -f "$DEB" ] || die "Không thấy file: $DEB"
+PKG=$(dpkg-deb -f "$DEB" Package 2>/dev/null) || die "File này không phải gói .deb hợp lệ."
+VER=$(dpkg-deb -f "$DEB" Version); DESC=$(dpkg-deb -f "$DEB" Description | head -1); MAINT=$(dpkg-deb -f "$DEB" Maintainer)
+CUR=$(dpkg-query -W -f='${Version}' "$PKG" 2>/dev/null || echo "chưa cài")
+echo "== Cài gói =="
+echo "Gói:        $PKG $VER"
+echo "Đang có:    $CUR"
+echo "Mô tả:      $DESC"
+echo "Người đóng: $MAINT"
+echo
+
+if [[ "$PKG" == bebaos-* ]]; then
+    W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+    echo "Đang đối chiếu với danh sách đã ký của BebaOS..."
+    curl -fsSL --max-time 30 "$SUMS_URL" -o "$W/S" && curl -fsSL --max-time 30 "$SUMS_URL.sig" -o "$W/S.sig" \
+        || die "Không tải được danh sách kiểm tra từ ota.bebaos.io.vn (cần mạng)."
+    [ -f "$KEYRING" ] || die "Máy chưa có khóa ký BebaOS ($KEYRING)."
+    gpgv --keyring "$KEYRING" "$W/S.sig" "$W/S" 2>/dev/null || die "Chữ ký danh sách không hợp lệ."
+    SUM=$(sha256sum "$DEB" | cut -d' ' -f1)
+    grep -q "^$SUM " "$W/S" || die "Gói này KHÔNG phải bản BebaOS chính thức (SHA-256 không khớp). Không cài."
+    echo "✓ Đúng bản chính thức của BebaOS."
+else
+    echo "⚠ Gói này không phải của BebaOS. Chỉ cài nếu anh tin nguồn tải."
+fi
+echo
+read -r -p "Cài gói này? [c/K] " a
+[[ "$a" =~ ^[cCyY] ]] || { echo "Đã huỷ."; pause; exit 0; }
+pkexec env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$(realpath "$DEB")" \
+    && echo "✓ Đã cài $PKG $VER." || echo "✕ Cài không thành công, xem thông báo ở trên."
+[ -f /run/reboot-required ] && echo "Cần khởi động lại máy để hoàn tất."
+pause

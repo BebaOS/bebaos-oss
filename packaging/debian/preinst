@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+# os-release là của BebaOS; bản của base-files được giữ lại ở /usr/lib/os-release.debian
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package bebaos-core --add --rename --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null
+fi
+exit 0

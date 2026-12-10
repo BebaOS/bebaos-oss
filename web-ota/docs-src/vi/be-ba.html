@@ -1,0 +1,44 @@
+<h1>Trợ lý Bé Ba</h1>
+<p class="sub">Bé Ba nghe, nhìn và nói tiếng Việt. Giọng nói và hình camera xử lý ngay trên máy. Chỉ có ở bản Desktop.</p>
+
+<h2>Gọi Bé Ba</h2>
+<p>Nói "Bé Ba ơi" rồi nói lệnh, hoặc gộp một câu: "Bé Ba mở Firefox". Trong khoảng một phút sau lần nói chuyện, lệnh rõ ràng không cần gọi tên. Cũng có thể gõ lệnh vào ô dưới cùng của HUD.</p>
+<figure><img src="/img/hud-think.png" width="1600" height="900" loading="lazy" alt="HUD khi Bé Ba đang làm lệnh mở Firefox: lõi màu cam, khung tác vụ hiện các bước" />
+<figcaption>Đang làm: lõi cam, khung TÁC VỤ hiện câu anh nói, việc Bé Ba hiểu và từng bước.</figcaption></figure>
+
+<h2>Lệnh mẫu</h2>
+<div class="tbl"><table>
+<tr><th>Nhóm</th><th>Câu nói</th></tr>
+<tr><td>Ứng dụng</td><td>"mở Firefox", "mở ứng dụng LibreOffice", "đóng ứng dụng VLC"</td></tr>
+<tr><td>Âm thanh, màn hình</td><td>"tắt tiếng", "bật tiếng", "tăng âm lượng", "giảm độ sáng", "bật chế độ tối", "chụp màn hình", "khóa màn hình", "tắt màn hình"</td></tr>
+<tr><td>Kết nối</td><td>"bật Wi-Fi", "tắt Wi-Fi", "bật Bluetooth", "tắt Bluetooth"</td></tr>
+<tr><td>Máy</td><td>"tình trạng máy", "pin còn bao nhiêu", "cho máy ngủ", "khởi động lại máy"</td></tr>
+<tr><td>Nhắc việc</td><td>"nhắc anh họp lúc 3 giờ chiều", "hẹn giờ 10 phút", "đặt báo thức 6 giờ sáng", "có nhắc gì không", "hủy nhắc việc"</td></tr>
+<tr><td>Hỏi đáp</td><td>"thời tiết hôm nay", "tính đạo hàm của x bình phương", "giải phương trình...", "tìm trên mạng...", "tra nhanh giá vàng", "tin tức"</td></tr>
+<tr><td>Đọc, nhìn</td><td>"đọc màn hình", "đọc giúp cái này" (chữ trước camera), "em thấy gì", "đây là màu gì"</td></tr>
+<tr><td>Người quen</td><td>"ghi nhớ khuôn mặt của anh", "đây là Lan", "đây là ai", "ghi nhớ về Lan: thích cà phê"</td></tr>
+<tr><td>Ghi nhớ, học</td><td>"ghi nhớ mật mã wifi nhà là...", "tìm hiểu về...", "chờ duyệt", "duyệt"</td></tr>
+<tr><td>Camera</td><td>"tắt mắt" / "mở mắt" (tắt, bật camera), "bật chế độ coi nhà", "tắt chế độ coi nhà"</td></tr>
+<tr><td>Dừng</td><td>"dừng lại", "im lặng", "tạm biệt"</td></tr>
+</table></div>
+<p class="small">Không khớp câu nào ở trên thì Bé Ba trả lời bằng mô hình AI chạy trên máy.</p>
+
+<h2>Các nút trên HUD</h2>
+<ul>
+<li><b>GỌI</b>: đánh thức Bé Ba như khi gọi tên. <b>DỪNG / NGHE</b>: tạm ngưng hoặc nghe lại.</li>
+<li><b>TẮT MẮT / MỞ MẮT</b>: tắt hoặc bật camera. <b>CAMERA</b>: xem hình camera Bé Ba đang thấy.</li>
+<li><b>SAI</b>: báo Bé Ba vừa làm sai để lần sau học lại. <b>TẮT</b>: bấm 2 lần trong 3 giây để tắt Bé Ba.</li>
+</ul>
+<p>Màu lõi: xanh lơ đang nghe, cam đang nghĩ / làm, xanh lá đang nói. <kbd>Super</kbd>+<kbd>B</kbd> thu nhỏ / phóng to HUD.</p>
+<figure><img src="/img/hud-speak.png" width="1600" height="900" loading="lazy" alt="HUD khi Bé Ba đang nói: lõi màu xanh lá, câu trả lời về thời tiết hiện trong khung tác vụ và nhật ký" />
+<figcaption>Đang nói: lõi xanh lá. Câu hỏi và câu trả lời nằm trong khung NHẬT KÝ.</figcaption></figure>
+
+<h2>Canh máy khi vắng chủ</h2>
+<p>Sau khi Bé Ba đã nhớ mặt anh, nếu có người lạ trước camera hoặc nhập sai mật khẩu nhiều lần mà không thấy anh, Bé Ba <b>khóa màn hình</b>. Bé Ba chỉ khóa màn hình, không làm gì khác với máy. Tắt tính năng này ở <a href="/docs/vi/configuration/#beba">Cấu hình</a> (<code>BEBA_GATE=0</code>).</p>
+
+<h2>Quyền riêng tư và giới hạn an toàn</h2>
+<ul>
+<li>Giọng nói chuyển thành chữ bằng Whisper ngay trên máy. Mô hình AI chạy bằng Ollama trên máy. Chỉ các lệnh cần mạng (thời tiết, tìm trên mạng, tra nhanh) mới gửi câu hỏi đi.</li>
+<li>Trí nhớ, khuôn mặt đã học nằm trong <code>~/.local/share/bebaos/</code> của từng người dùng.</li>
+<li>Bé Ba không điều khiển khóa cửa, báo động, cửa cổng và không chạy lệnh tùy ý bằng giọng nói.</li>
+</ul>

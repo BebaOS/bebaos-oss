@@ -1,0 +1,45 @@
+<h1>Giao diện Desktop</h1>
+<p class="sub">Desktop dùng labwc (Wayland), thanh trên cùng Waybar, trình mở ứng dụng kiểu Spotlight và HUD JARVIS của Bé Ba.</p>
+
+<h2>Phím tắt</h2>
+<div class="tbl"><table>
+<tr><th>Phím</th><th>Việc</th></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Space</kbd></td><td>Mở trình tìm ứng dụng (gõ tên rồi Enter)</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Enter</kbd></td><td>Mở Terminal (foot)</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>B</kbd></td><td>Hiện / ẩn HUD Bé Ba</td></tr>
+<tr><td><kbd>Super</kbd>+<kbd>Q</kbd></td><td>Đóng cửa sổ đang chọn</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Space</kbd></td><td>Đổi tiếng Anh / tiếng Việt</td></tr>
+</table></div>
+<p class="small"><kbd>Super</kbd> là phím Windows hoặc Command.</p>
+
+<h2>Thanh trên cùng</h2>
+<ul>
+<li><b>🛡️ BebaOS:</b> mở trình tìm ứng dụng.</li>
+<li><b>💿 Install OS:</b> chỉ có trên Live USB, mở trình cài.</li>
+<li>Giữa thanh: giờ và ngày.</li>
+<li><b>Biểu tượng cập nhật:</b> <code>✓</code> đã mới nhất, <code>⬆</code> có bản mới, <code>⚠</code> có lỗi, <code>⟳</code> cần khởi động lại. Bấm để cập nhật ngay (hỏi mật khẩu).</li>
+<li><b>🔒 MAC: ON:</b> AppArmor và tường lửa đang bật.</li>
+<li><b>🧠 Bé Ba:</b> thu nhỏ / phóng to HUD.</li>
+<li>Mạng (📶 tên Wi-Fi, 🌐 mạng dây, ⚠️ Offline), âm lượng, khay ứng dụng.</li>
+</ul>
+<h2>Ứng dụng có sẵn</h2>
+<div class="tbl"><table>
+<tr><th>Việc</th><th>Ứng dụng</th></tr>
+<tr><td>Duyệt web</td><td>Chromium</td></tr>
+<tr><td>Văn phòng</td><td>LibreOffice Writer, Calc, Impress (có giao diện tiếng Việt)</td></tr>
+<tr><td>File</td><td>Thunar, File Roller (nén / giải nén)</td></tr>
+<tr><td>Xem / soạn</td><td>Evince (PDF), Ristretto (ảnh), VLC (video), Mousepad (văn bản)</td></tr>
+<tr><td>Hệ thống</td><td>btop (tài nguyên), pavucontrol (âm thanh chi tiết), Galculator, nmtui (mạng)</td></tr>
+</table></div>
+
+<h2>Cài thêm phần mềm</h2>
+<pre>sudo apt install ten-goi</pre>
+<p>Ứng dụng đóng gói Flatpak (Flathub) cũng dùng được:</p>
+<pre>flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install flathub org.mozilla.firefox</pre>
+<p>File <code>.deb</code> tải từ web: bấm đúp để cài. Trình cài hỏi lại trước khi cài.</p>
+
+<h2>Chụp màn hình</h2>
+<pre>grim ~/Pictures/man-hinh.png
+grim -g "$(slurp)" ~/Pictures/vung-chon.png</pre>
+<p>Hoặc nói "Bé Ba chụp màn hình".</p>

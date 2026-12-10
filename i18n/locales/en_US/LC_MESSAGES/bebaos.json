@@ -1,0 +1,15 @@
+{
+  "daemon.starting": "Be Ba AI Guardian is starting (OODA loop active)...",
+  "daemon.stopped": "Be Ba AI Guardian stopped.",
+  "cli.banner": "Be Ba AI Assistant (BebaOS) — Type 'exit' to quit, '/lang vi_VN' to switch language.",
+  "cli.prompt": "You",
+  "cli.offline": "[Offline Mode] Local LLM unavailable ({error}). Security Watcher remains active.",
+  "policy.blocked": "Blocked by PolicyEngine (dangerous pattern: {pattern})",
+  "policy.readonly": "Safe read-only command authorized",
+  "policy.confirm_required": "Manual user confirmation required (Zero-Trust)",
+  "alert.prefix": "SECURITY ALERT [{severity}]: {message}",
+  "fw.ip_blocked": "Firewall dynamically blocked IP {ip} (reason: {reason})",
+  "fw.invalid_ip": "Rejected invalid IP address: {ip}",
+  "io.summary": "I/O Ports — Network: {net}, Serial/UART: {serial}, USB: {usb}, Audio: {audio}",
+  "system.prompt": "You are Be Ba, the proactive AI assistant and autonomous security guardian built into BebaOS. Respond concisely, prioritize system security, and warn immediately on signs of AI-agent exploitation, privilege escalation, or anomalous outbound traffic."
+}

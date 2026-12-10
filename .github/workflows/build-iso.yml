@@ -1,0 +1,71 @@
+name: BebaOS CI & Manual ISO Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      editions:
+        description: 'Editions to build, JSON list (e.g. ["desktop"])'
+        default: '["desktop","minimal","server"]'
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  validate-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Python & Shell syntax
+        run: |
+          python3 -m compileall -q beba-ai/beba_ai i18n sdk beba-voice/beba
+          bash -n base-system/build-iso.sh compositor/setup-compositor.sh desktop-shell/start-bebaos-session.sh security/profiles/security-level.sh security/maintenance/bebaos-cache-clean.sh security/maintenance/beba-ota-update.sh beba-voice/bebaos-ai-setup.sh
+          for f in packaging/build-deb.sh packaging/files/bebaos-install-deb; do bash -n "$f"; done
+          for f in packaging/files/beba-hud packaging/files/bebaos-install packaging/files/bebaos-venv-sync packaging/files/bebaos-session.sh compositor/autostart; do sh -n "$f"; done
+          python3 -c "import xml.dom.minidom as m; m.parse('compositor/rc.xml'); m.parse('compositor/menu.xml')"
+          for f in packaging/debian/*inst packaging/debian/*rm; do sh -n "$f"; done
+          python3 -m py_compile packaging/files/bebaos-ota-status web-ota/scripts/gen-index.py web-ota/scripts/gen-changelog.py web-ota/scripts/gen-docs.py
+          python3 -c "import json,configparser as c;[json.load(open('desktop-shell/look-mac/'+f)) for f in ('waybar-top.json','waybar-dock.json')];c.ConfigParser(interpolation=None).read_file(open('compositor/wayfire.ini'))"
+
+  build-deb:
+    needs: validate-core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build bebaos-core.deb (the OTA update package)
+        run: |
+          DEB=$(packaging/build-deb.sh)
+          dpkg-deb --info "$DEB"
+          dpkg-deb --contents "$DEB" | head -40
+          sha256sum "$DEB" | tee "$DEB.sha256"
+      - name: Upload bebaos-core.deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: bebaos-core-deb
+          path: dist/*
+          retention-days: 3
+
+  build-iso:
+    needs: validate-core
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(inputs.editions || '["desktop","minimal","server"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build BebaOS ${{ matrix.edition }} ISO inside Debian Trixie container
+        run: |
+          docker run --rm --privileged \
+            -e EDITION=${{ matrix.edition }} \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace/base-system \
+            debian:trixie \
+            bash -c "apt-get update && apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common sudo && chmod +x build-iso.sh && ./build-iso.sh"
+      - name: Upload ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bebaos-${{ matrix.edition }}-amd64-iso
+          path: base-system/build-iso/*.iso
+          retention-days: 3
+

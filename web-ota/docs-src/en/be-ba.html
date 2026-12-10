@@ -1,0 +1,45 @@
+<h1>Bé Ba assistant</h1>
+<p class="sub">Bé Ba listens, sees and speaks Vietnamese. Voice and camera are processed on the machine. Desktop edition only.</p>
+
+<h2>Calling Bé Ba</h2>
+<p>Say "Bé Ba ơi" and then the command, or both in one sentence: "Bé Ba mở Firefox". For about a minute after a conversation, clear commands work without the name. You can also type commands in the box at the bottom of the HUD.</p>
+<figure><img src="/img/hud-think.png" width="1600" height="900" loading="lazy" alt="HUD while Bé Ba opens Firefox: amber core, task panel showing the steps" />
+<figcaption>Working: amber core; the TASK panel shows what you said, what Bé Ba understood and each step.</figcaption></figure>
+
+<h2>Example commands</h2>
+<p>Bé Ba is tuned for Vietnamese; English equivalents of common commands also work (for example "open app", "mute", "volume up", "take a screenshot", "set a timer", "what's the weather", "read the screen", "what do you see").</p>
+<div class="tbl"><table>
+<tr><th>Group</th><th>Say (Vietnamese)</th><th>Meaning</th></tr>
+<tr><td>Apps</td><td>"mở Firefox", "đóng ứng dụng VLC"</td><td>open / close an app</td></tr>
+<tr><td>Sound, screen</td><td>"tắt tiếng", "tăng âm lượng", "giảm độ sáng", "bật chế độ tối", "chụp màn hình", "khóa màn hình"</td><td>mute, volume up, dim, dark mode, screenshot, lock screen</td></tr>
+<tr><td>Connectivity</td><td>"bật Wi-Fi", "tắt Bluetooth"</td><td>Wi-Fi / Bluetooth on or off</td></tr>
+<tr><td>Machine</td><td>"tình trạng máy", "pin còn bao nhiêu", "cho máy ngủ", "khởi động lại máy"</td><td>status, battery, sleep, restart</td></tr>
+<tr><td>Reminders</td><td>"nhắc anh họp lúc 3 giờ chiều", "hẹn giờ 10 phút", "đặt báo thức 6 giờ sáng", "hủy nhắc việc"</td><td>reminder, timer, alarm, cancel</td></tr>
+<tr><td>Questions</td><td>"thời tiết hôm nay", "tính đạo hàm của x bình phương", "tìm trên mạng...", "tin tức"</td><td>weather, math, web search, news</td></tr>
+<tr><td>Reading, seeing</td><td>"đọc màn hình", "đọc giúp cái này", "em thấy gì", "đây là màu gì"</td><td>read the screen / text held to the camera, describe, color</td></tr>
+<tr><td>People</td><td>"ghi nhớ khuôn mặt của anh", "đây là Lan", "đây là ai"</td><td>learn my face, this is Lan, who is this</td></tr>
+<tr><td>Memory</td><td>"ghi nhớ ...", "tìm hiểu về ...", "chờ duyệt", "duyệt"</td><td>remember, learn about, pending, approve</td></tr>
+<tr><td>Camera</td><td>"tắt mắt" / "mở mắt", "bật chế độ coi nhà"</td><td>camera off / on, guard mode</td></tr>
+<tr><td>Stop</td><td>"dừng lại", "im lặng", "tạm biệt"</td><td>stop, be quiet, goodbye</td></tr>
+</table></div>
+<p class="small">Anything that matches no command is answered by the local AI model.</p>
+
+<h2>HUD buttons</h2>
+<ul>
+<li><b>GỌI</b> (call): wake Bé Ba as if you said the name. <b>DỪNG / NGHE</b> (stop / listen): pause or resume listening.</li>
+<li><b>TẮT MẮT / MỞ MẮT</b> (eyes off / on): camera off or on. <b>CAMERA</b>: see what the camera sees.</li>
+<li><b>SAI</b> (wrong): tell Bé Ba the last action was wrong so it learns. <b>TẮT</b> (off): press twice within 3 seconds to quit Bé Ba.</li>
+</ul>
+<p>Core colors: cyan listening, amber thinking / working, green speaking. <kbd>Super</kbd>+<kbd>B</kbd> shrinks or enlarges the HUD.</p>
+<figure><img src="/img/hud-speak.png" width="1600" height="900" loading="lazy" alt="HUD while Bé Ba speaks: green core, a weather answer in the task panel and the log" />
+<figcaption>Speaking: green core. Questions and answers stay in the LOG panel.</figcaption></figure>
+
+<h2>Guarding the machine while you are away</h2>
+<p>Once Bé Ba knows your face, a stranger in front of the camera or repeated wrong passwords while you are not seen make Bé Ba <b>lock the screen</b>. It only locks the screen and does nothing else to the machine. Turn it off in <a href="/docs/en/configuration/#beba">Configuration</a> (<code>BEBA_GATE=0</code>).</p>
+
+<h2>Privacy and safety limits</h2>
+<ul>
+<li>Speech is transcribed by Whisper on the machine. The AI model runs locally with Ollama. Only commands that need the internet (weather, web search, quick lookups) send the question out.</li>
+<li>Memory and learned faces live in each user's <code>~/.local/share/bebaos/</code>.</li>
+<li>Bé Ba never controls door locks, alarms or gates and never runs arbitrary commands by voice.</li>
+</ul>

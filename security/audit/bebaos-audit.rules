@@ -1,0 +1,16 @@
+# BebaOS Auditd Rules (Astra-style critical system monitoring)
+
+# Giám sát thay đổi tài khoản & phân quyền
+-w /etc/passwd -p wa -k identity_changes
+-w /etc/shadow -p wa -k identity_changes
+-w /etc/group -p wa -k identity_changes
+-w /etc/sudoers -p wa -k privilege_escalation
+-w /etc/sudoers.d/ -p wa -k privilege_escalation
+
+# Giám sát thay đổi cấu hình bảo mật & Bé Ba AI
+-w /etc/apparmor.d/ -p wa -k mac_policy_changes
+-w /etc/nftables.conf -p wa -k firewall_changes
+-w /opt/beba-ai/ -p wa -k beba_ai_integrity
+
+# Giám sát nạp kernel module (chống rootkit)
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k kernel_modules

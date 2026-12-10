@@ -1,0 +1,11 @@
+# BebaOS Modern Hardware I/O & Peripheral Rules
+
+# 1. NVMe SSDs: use 'none' scheduler for lowest latency on modern PCIe/NVMe drives
+ACTION=="add|change", KERNEL=="nvme[0-9]n[0-9]", ATTR{queue/scheduler}="none"
+
+# 2. Serial / UART / Embedded I/O (Arduino, ESP32, STM32, FTDI, CP210x) -> dialout group
+SUBSYSTEM=="tty", ATTRS{idVendor}=="*", MODE="0660", GROUP="dialout"
+
+# 3. USB4 / Thunderbolt & HID devices: prevent aggressive autosuspend on keyboards/mice/audio
+ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="03", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="01", TEST=="power/control", ATTR{power/control}="on"

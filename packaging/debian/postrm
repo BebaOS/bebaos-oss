@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+case "$1" in
+    remove|abort-install|disappear)
+        dpkg-divert --package bebaos-core --remove --rename --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null ;;
+    purge)
+        rm -rf /opt/bebaos/venv
+        for u in beba-ai.service bebaos-ai-setup.service bebaos-cache-clean.timer beba-ota-update.timer; do
+            deb-systemd-helper purge "$u" >/dev/null || true
+        done ;;
+esac
+[ -d /run/systemd/system ] && systemctl daemon-reload >/dev/null 2>&1 || true
+exit 0

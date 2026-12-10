@@ -1,0 +1,42 @@
+<h1>Installation</h1>
+<p class="sub">Write the ISO to a USB stick, boot from it, then install to disk. Desktop uses the Calamares graphical installer; Minimal and Server use Debian's text installer.</p>
+
+<h2>1. Write the USB stick</h2>
+<p>You need a USB stick of 8GB or more. Everything on it will be erased.</p>
+<ul>
+<li><b>Windows, macOS, Linux:</b> balenaEtcher: pick the ISO, pick the USB stick, click Flash.</li>
+<li><b>Windows with Rufus:</b> when Rufus asks, choose <b>DD</b> mode.</li>
+<li><b>Linux:</b> find the stick with <code>lsblk</code> and replace <code>/dev/sdX</code>. Writing to the wrong disk destroys its data.</li>
+</ul>
+<pre>sudo dd if=bebaos-desktop-1.0.2-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+<p class="small">Virtual machines (VirtualBox, VMware, Proxmox, KVM): attach the ISO to the virtual CD drive, no USB needed.</p>
+
+<h2>2. Boot from USB</h2>
+<p>Plug in the stick, power on, press the boot menu key (usually F12, F11, F8 or Esc depending on the vendor) and pick the USB stick. UEFI machines with Secure Boot work because BebaOS uses Debian's signed shim and GRUB.</p>
+
+<h2>3a. Install Desktop (Calamares)</h2>
+<ol class="steps">
+<li><b>Try the Live USB</b>BebaOS runs straight from the stick without touching the disk. Live account: <code>admin</code>, password <code>bebaos</code>.</li>
+<li><b>Open the installer</b>Click <b>💿 Install OS</b> on the top bar.</li>
+<li><b>Language, time zone, keyboard</b>Pick your time zone. Keep the keyboard at <b>English (US)</b>; Vietnamese typing uses the built-in Unikey input method.</li>
+<li><b>Partitions</b>
+<ul>
+<li><b>Erase disk:</b> empty disk or nothing to keep. The installer partitions for you.</li>
+<li><b>Install alongside:</b> keep Windows or another OS and drag the size slider. GRUB will list both systems.</li>
+<li><b>Manual:</b> the disk already has partitions. Suggested: an EFI partition of about 512MB (FAT32, mounted at <code>/boot/efi</code>), <code>/</code> 60GB (ext4), <code>/home</code> for the rest.</li>
+</ul>
+On laptops tick <b>Encrypt system</b> (LUKS): losing the laptop does not mean losing your data. Do not forget the encryption passphrase; it cannot be recovered.</li>
+<li><b>Create your user</b>Pick a login name and your own password. This everyday account has <code>sudo</code>.</li>
+<li><b>Install and reboot</b>Remove the USB stick when it finishes.</li>
+</ol>
+<p class="note">Bé Ba's memory, learned faces and models live in <code>/home</code>. With a separate <code>/home</code> partition, reinstalling the system keeps them.</p>
+
+<h2>3b. Install Minimal / Server (text)</h2>
+<ol class="steps">
+<li><b>Choose Install in the boot menu</b>debian-installer runs in text mode. Use the arrow keys, Tab and Enter.</li>
+<li><b>Language, location, keyboard, network</b>DHCP networks are detected automatically. For a VPS with a static IP, enter the IP, gateway and DNS from your provider.</li>
+<li><b>Root and user passwords</b>Strong and different from each other.</li>
+<li><b>Partitions</b><b>Guided - use entire disk</b> for an empty disk (add <b>LVM</b> to resize later, <b>encrypted LVM</b> for encryption), or <b>Manual</b>.</li>
+<li><b>Install GRUB</b>Pick the system disk (usually <code>/dev/sda</code> or <code>/dev/vda</code>).</li>
+</ol>
+<p class="small">The installer copies the system on the ISO to disk, so you get BebaOS (firewall, AppArmor, auditd), not plain Debian. For Server, continue with <a href="/docs/en/server/">Minimal and Server</a> for SSH.</p>

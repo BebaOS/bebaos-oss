@@ -1,0 +1,15 @@
+{
+  "daemon.starting": "Bé Ba AI Guardian đang khởi động (vòng lặp OODA đang hoạt động)...",
+  "daemon.stopped": "Đã dừng Bé Ba AI Guardian.",
+  "cli.banner": "Trợ lý AI Bé Ba (BebaOS) — Gõ 'exit' để thoát, '/lang en_US' để đổi sang tiếng Anh.",
+  "cli.prompt": "Bạn",
+  "cli.offline": "[Chế độ Offline] Chưa kết nối được LLM cục bộ ({error}). Bộ giám sát bảo mật vẫn đang chạy.",
+  "policy.blocked": "Bị chặn bởi PolicyEngine (mẫu nguy hiểm: {pattern})",
+  "policy.readonly": "Lệnh chỉ đọc an toàn đã được cấp phép",
+  "policy.confirm_required": "Yêu cầu xác nhận thủ công từ người dùng (Zero-Trust)",
+  "alert.prefix": "CẢNH BÁO BẢO MẬT [{severity}]: {message}",
+  "fw.ip_blocked": "Tường lửa đã chặn tự động IP {ip} (lý do: {reason})",
+  "fw.invalid_ip": "Từ chối địa chỉ IP không hợp lệ: {ip}",
+  "io.summary": "Cổng I/O — Mạng: {net}, Serial/UART: {serial}, USB: {usb}, Âm thanh: {audio}",
+  "system.prompt": "Bạn là Bé Ba, trợ lý AI chủ động và hệ thống phòng thủ tích hợp trong BebaOS. Trả lời ngắn gọn, ưu tiên bảo mật tuyệt đối, và cảnh báo ngay khi phát hiện dấu hiệu AI Agent tấn công, leo thang đặc quyền hoặc kết nối mạng bất thường."
+}

@@ -1,0 +1,38 @@
+<h1>BebaOS Documentation</h1>
+<p class="sub">BebaOS is an operating system built on Debian 13 (Trixie): a JARVIS-style desktop, the Bé Ba voice assistant, layered security, and self-updates through signed packages. These docs take you from downloading the file to detailed configuration.</p>
+
+<h2>Editions</h2>
+<div class="tbl"><table>
+<tr><th>Edition</th><th>For</th><th>Interface</th><th>Installer</th><th>Bé Ba</th></tr>
+<tr><td><b>Desktop</b></td><td>Personal and office machines</td><td>labwc + Waybar + JARVIS HUD</td><td>Calamares (graphical)</td><td>Yes</td></tr>
+<tr><td><b>Minimal</b></td><td>Low-end machines, command-line users</td><td>Terminal</td><td>debian-installer (text)</td><td>No</td></tr>
+<tr><td><b>Server</b></td><td>VPS, physical servers</td><td>Terminal</td><td>debian-installer (text)</td><td>No</td></tr>
+</table></div>
+<p class="small">All editions run on 64-bit x86 (amd64) only. Desktop is the most tested; Minimal and Server are first releases.</p>
+
+<h2>Recommended hardware</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Desktop</th><th>Minimal / Server</th></tr>
+<tr><td>CPU</td><td>64-bit, 4 cores or more</td><td>64-bit, 1 core or more</td></tr>
+<tr><td>RAM</td><td>8GB (Bé Ba runs an AI model locally)</td><td>1GB or more</td></tr>
+<tr><td>Disk</td><td>64GB or more</td><td>16GB or more</td></tr>
+<tr><td>Other</td><td>Microphone, speakers; a camera for face recognition</td><td>Network for updates</td></tr>
+</table></div>
+
+<h2>Reading order</h2>
+<ol class="steps">
+<li><b><a href="/docs/en/download/">Download and verify</a></b>Pick an edition, download the ISO, check its signature and checksum.</li>
+<li><b><a href="/docs/en/install/">Installation</a></b>Write a USB stick, boot it, install to disk.</li>
+<li><b><a href="/docs/en/first-boot/">After installing</a></b>Change passwords, connect to the network, type Vietnamese, set up the AI.</li>
+<li><b><a href="/docs/en/desktop/">The desktop</a></b> and <b><a href="/docs/en/be-ba/">Bé Ba assistant</a></b>Everyday use.</li>
+<li><b><a href="/docs/en/updates/">Updates</a></b>, <b><a href="/docs/en/configuration/">Configuration</a></b>, <b><a href="/docs/en/security/">Security</a></b>When you need to go deeper.</li>
+</ol>
+
+<h2>Key addresses</h2>
+<div class="tbl"><table>
+<tr><th>Address</th><th>Purpose</th></tr>
+<tr><td><a href="https://ota.bebaos.io.vn/releases/">ota.bebaos.io.vn/releases/</a></td><td>Downloads: ISO, .deb package, SHA256SUMS, signatures</td></tr>
+<tr><td><a href="https://ota.bebaos.io.vn/keys/">ota.bebaos.io.vn/keys/</a></td><td>Public key and signing key fingerprint</td></tr>
+<tr><td><code>https://repo.bebaos.io.vn/debian</code></td><td>Signed APT repository (used automatically)</td></tr>
+<tr><td><a href="/changelog/">bebaos.io.vn/changelog/</a></td><td>Changes in each release</td></tr>
+</table></div>

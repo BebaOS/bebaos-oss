@@ -1,0 +1,26 @@
+# Bé Ba trợ lý giọng nói (nghe, nhìn, nói, điều khiển máy) chạy dưới user đăng nhập, không phải root.
+# Tách khỏi beba-ai.service (dịch vụ canh giữ bảo mật của hệ thống).
+[Unit]
+Description=Be Ba voice assistant (BebaOS)
+After=pipewire.service wireplumber.service
+Wants=pipewire.service
+# chưa cài xong thư viện (bebaos-ai-setup lần khởi động đầu) thì chưa chạy, khỏi lặp lỗi
+ConditionPathExists=/opt/bebaos/venv/bin/python
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/bebaos/beba-voice
+Environment=PYTHONPATH=/opt/bebaos/beba-voice
+Environment=PYTHONUNBUFFERED=1
+Environment=BEBA_VAULT=%h/.local/share/bebaos/beba
+Environment=BEBA_MODELS=%h/.local/share/bebaos/models
+Environment=BEBA_SECRETS=%h/.config/bebaos/secrets.json
+Environment=BEBA_HUD_HTML=/etc/bebaos/jarvis-hud/index.html
+Environment=HF_HOME=%h/.cache/bebaos/huggingface
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/bebaos/beba %h/.local/share/bebaos/models %h/.config/bebaos
+ExecStart=/opt/bebaos/venv/bin/python -m beba run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

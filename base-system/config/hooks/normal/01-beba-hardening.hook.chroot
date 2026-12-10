@@ -1,0 +1,64 @@
+#!/bin/sh
+set -e
+
+echo "=== BebaOS Hardening, Admin User, Vault & i18n Hook ==="
+
+echo "bebaos" > /etc/hostname
+
+# 1. i18n: English (en_US.UTF-8) default, Vietnamese (vi_VN.UTF-8) generated
+if [ -f /etc/locale.gen ]; then
+    sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+    sed -i 's/^# *vi_VN.UTF-8 UTF-8/vi_VN.UTF-8 UTF-8/' /etc/locale.gen
+    locale-gen || true
+fi
+echo "LANG=en_US.UTF-8" > /etc/default/locale
+
+# 2. Create non-root UI user 'admin' (standard Debian root stays untouched)
+if ! id -u admin >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -G sudo,video,audio,input,netdev,plugdev,dialout admin || true
+    echo "admin:bebaos" | chpasswd || true
+fi
+# Bé Ba gác cổng đọc nhật ký đăng nhập: thêm riêng để thiếu nhóm cũng không làm hỏng việc tạo user
+usermod -aG systemd-journal admin 2>/dev/null || true
+
+# Mật khẩu MẶC ĐỊNH (tài liệu công khai, NGƯỜI DÙNG PHẢI ĐỔI sau khi cài):
+#   admin / bebaos   (tài khoản dùng hằng ngày, có sudo)
+#   root  / toor     (chỉ dùng khi cứu máy)
+# Cảnh báo: mọi máy cài từ ISO này có cùng mật khẩu mặc định tới khi người dùng đổi.
+# Nên bật đổi-mật-khẩu-lần-đầu cho bản phát hành thật, xem docs/ROADMAP-EDITIONS.md muc 7.
+echo "root:toor" | chpasswd || true
+
+# Ban Enterprise: KHONG co mat khau mac dinh. Trinh cai (debian-installer) bat nguoi cai tu dat mat khau root
+# va tao tai khoan rieng. Tai khoan admin/root co san trong anh: dat mat khau ngau nhien (khong ai biet) roi khoa,
+# va tat tu dang nhap tty1 (tu dang nhap bo qua mat khau). File danh dau do build-iso.sh dat khi WANT_ENTERPRISE=1.
+if [ "$(cat /etc/bebaos/edition 2>/dev/null)" = "enterprise" ]; then
+    for u in admin root; do
+        echo "$u:$(head -c 48 /dev/urandom | base64 | tr -d '\n')" | chpasswd
+        passwd -l "$u"
+    done
+    mkdir -p /etc/systemd/system/getty@tty1.service.d
+    # che drop-in tu dang nhap cua bebaos-core (cung ten, /etc uu tien hon /usr/lib): getty dang nhap binh thuong
+    ln -sf /dev/null /etc/systemd/system/getty@tty1.service.d/override.conf
+    echo "Enterprise: admin/root khoa, tat tu dang nhap"
+fi
+
+# 3. Persistent AI Memory & Isolated Root Ops Vault (Dave / Be Ba)
+mkdir -p /var/lib/bebaos
+chown admin:admin /var/lib/bebaos
+chmod 0750 /var/lib/bebaos
+
+mkdir -p /var/lib/bebaos/.ops-vault
+chown root:root /var/lib/bebaos/.ops-vault
+chmod 0700 /var/lib/bebaos/.ops-vault
+
+# 4. Be Ba runtime (venv /opt/bebaos/venv) and BebaOS services come from the bebaos-core package postinst
+
+# 5. Enable security, network, cache maintenance & AI services
+systemctl enable apparmor || true
+systemctl enable nftables || true
+systemctl enable auditd || true
+systemctl enable NetworkManager || true
+systemctl enable seatd || true
+
+chmod 700 /root
+chmod 600 /etc/nftables.conf || true

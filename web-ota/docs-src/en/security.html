@@ -1,0 +1,56 @@
+<h1>Security</h1>
+<p class="sub">The built-in layers of protection, how to change the security level, and how to open firewall ports.</p>
+
+<h2>Built-in layers</h2>
+<div class="tbl"><table>
+<tr><th>Layer</th><th>What it does</th><th>Editions</th></tr>
+<tr><td>nftables firewall</td><td>Blocks every incoming connection except replies to connections the machine opened. Ping limited to 5 per second. Blocked IPs expire after 1 hour.</td><td>All</td></tr>
+<tr><td>AppArmor</td><td>Restricts programs to the files and permissions they declare</td><td>All</td></tr>
+<tr><td>auditd</td><td>Records changes to accounts, sudo, AppArmor, the firewall, and kernel module loading</td><td>All</td></tr>
+<tr><td>sysctl hardening</td><td>Hides kernel addresses, restricts ptrace, disables unprivileged BPF, anti-spoofing, no ICMP redirects</td><td>Desktop</td></tr>
+<tr><td><code>beba-ai</code> guard</td><td>Watches processes for reverse shells, port scans, privilege escalation; blocks bad IPs in the firewall</td><td>Desktop</td></tr>
+<tr><td>Signed packages</td><td>Only BebaOS updates with a valid signature are installed</td><td>Desktop</td></tr>
+</table></div>
+
+<h2>Security levels (Desktop)</h2>
+<pre>sudo beba-security-level enhanced</pre>
+<div class="tbl"><table>
+<tr><th>Level</th><th>Enables</th><th>When</th></tr>
+<tr><td><code>basic</code></td><td>Firewall. Bé Ba's AppArmor profile only logs, does not block.</td><td>Debugging a program that AppArmor blocks</td></tr>
+<tr><td><code>enhanced</code></td><td>Firewall, enforcing AppArmor, auditd, sysctl hardening</td><td>Everyday use (close to the post-install default)</td></tr>
+<tr><td><code>maximum</code></td><td>Enhanced plus: every AppArmor profile enforcing, ptrace fully disabled, kernel lockdown in confidentiality mode</td><td>Machines holding sensitive data. Some debugging tools stop working. Lockdown is only lifted by a reboot.</td></tr>
+</table></div>
+
+<h2>Opening firewall ports</h2>
+<p>By default no incoming port is open (Server opens port 22). To open SSH (22) or web (80, 443):</p>
+<ol class="steps">
+<li><b>Try it now (lost on reboot)</b>
+<pre>sudo nft add rule inet beba_filter input tcp dport 22 accept</pre></li>
+<li><b>Make it permanent</b>Edit <code>/etc/nftables.conf</code>; inside <code>chain input</code>, add this line right below <code>ct state invalid drop</code>:
+<pre>tcp dport { 22, 80, 443 } accept</pre>
+Then check the syntax and reload:
+<pre>sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables</pre></li>
+</ol>
+<p class="small">Allow SSH from your LAN only: <code>ip saddr 192.168.1.0/24 tcp dport 22 accept</code>. Dropped packets are logged with the <code>[BEBA-FW-DROP]</code> prefix: <code>sudo journalctl -k | grep BEBA-FW-DROP</code>.</p>
+
+<h2>Unblocking an IP</h2>
+<pre>sudo nft list set inet beba_filter beba_blocklist
+sudo nft delete element inet beba_filter beba_blocklist '{ 203.0.113.5 }'</pre>
+
+<h2>Reading the audit log</h2>
+<pre>sudo ausearch -k identity_changes -i
+sudo ausearch -k privilege_escalation -i
+sudo ausearch -k firewall_changes -i</pre>
+
+<h2>AppArmor</h2>
+<pre>sudo aa-status                                       # which profiles enforce / complain
+sudo journalctl -k | grep apparmor="DENIED"          # what was blocked</pre>
+
+<h2>Good habits</h2>
+<ul>
+<li>Change the default <code>admin</code> / <code>root</code> passwords right after installing.</li>
+<li>Encrypt laptop disks (LUKS).</li>
+<li>Keep automatic updates on.</li>
+<li>Install <code>.deb</code> files only from trusted sources; always get BebaOS packages from ota.bebaos.io.vn or the APT repository.</li>
+<li>Optional: file integrity checking with AIDE (<code>sudo aideinit</code> once, then <code>sudo aide --check</code>).</li>
+</ul>

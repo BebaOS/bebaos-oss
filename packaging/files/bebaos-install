@@ -1,0 +1,8 @@
+#!/bin/sh
+# Nút "Install OS" trên Live USB: chạy trình cài Calamares bằng quyền root mà vẫn hiện được trên màn hình Wayland.
+# (pkexec xoá biến môi trường nên "pkexec calamares" của bản 1.0.1 không mở được cửa sổ.)
+ENV="WAYLAND_DISPLAY=$WAYLAND_DISPLAY XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland"
+if sudo -n true 2>/dev/null; then
+    exec sudo -n env $ENV calamares "$@"   # Live USB: user admin có sudo không cần mật khẩu
+fi
+exec pkexec env $ENV calamares "$@"

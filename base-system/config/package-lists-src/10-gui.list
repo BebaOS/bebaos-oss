@@ -1,0 +1,51 @@
+# Giao diện Wayland + vỏ desktop + trình cài + chạy nền Bé Ba: bản Desktop và Minimal
+labwc
+waybar
+fuzzel
+swaybg
+swaylock
+swayidle
+wlrctl
+mako-notifier
+foot
+chromium
+calamares
+calamares-settings-debian
+xdg-desktop-portal-wlr
+seatd
+network-manager-gnome
+flatpak
+grim
+slurp
+pavucontrol
+btop
+thunar
+file-roller
+mousepad
+evince
+galculator
+# Bé Ba: âm thanh, giọng dự phòng offline, đọc màn hình
+pipewire-audio
+libportaudio2
+espeak-ng
+tesseract-ocr
+tesseract-ocr-vie
+ffmpeg
+
+# Bootloader cho trinh cai Calamares: dong san vao ISO de cai OFFLINE,
+# khong phai tai grub-efi-amd64-signed tu deb.debian.org (loi "Installation Failed" khi khong co mang).
+# grub-efi-amd64-signed keo theo grub-efi-amd64, grub2-common, grub-common (update-grub + /etc/default/grub).
+grub-efi-amd64-signed
+grub-efi-amd64
+shim-signed
+efibootmgr
+os-prober
+
+# Ung dung van phong (bo ban desktop): soan thao, bang tinh, trinh chieu + giao dien GTK + tieng Viet
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-l10n-vi
+# Bo icon cho launcher Spotlight (fuzzel) va cac ung dung - giao dien gon dep kieu macOS
+papirus-icon-theme

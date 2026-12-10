@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BebaOS · Bé Ba HUD</title>
+<style>
+  :root {
+    --bg: #02060c; --cyan: #34e7ff; --cyan2: #0aa6c9; --amber: #ffb547; --green: #4dffa6; --red: #ff5a6a;
+    --gray: #7a8a99; --text: #d8f6ff; --muted: rgba(216, 246, 255, 0.55); --line: rgba(52, 231, 255, 0.28);
+    --glow: 0 0 14px rgba(52, 231, 255, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 46%, rgba(52, 231, 255, 0.10), transparent 42%),
+      repeating-linear-gradient(0deg, rgba(52, 231, 255, 0.035) 0 1px, transparent 1px 4px),
+      radial-gradient(rgba(52, 231, 255, 0.10) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 4px, 32px 32px; }
+  .frame { position: fixed; inset: 14px; border: 1px solid var(--line); pointer-events: none; }
+  .frame::before, .frame::after { content: ""; position: absolute; width: 60px; height: 60px; border: 2px solid var(--cyan); }
+  .frame::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+  .frame::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+  header { position: fixed; top: 26px; left: 36px; right: 36px; display: flex; justify-content: space-between; align-items: baseline; }
+  .brand { font-size: 22px; letter-spacing: 8px; color: var(--cyan); text-shadow: var(--glow); }
+  .brand small { display: block; font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-top: 4px; }
+  .clock { text-align: right; font-size: 26px; letter-spacing: 3px; color: var(--cyan); text-shadow: var(--glow); }
+  .clock small { display: block; font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+  .panel { position: fixed; border: 1px solid var(--line); background: rgba(4, 18, 28, 0.62);
+    backdrop-filter: blur(4px); padding: 14px 16px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  .panel h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: 4px; color: var(--cyan); font-weight: 600; }
+  .panel h3::before { content: "▸ "; }
+  #sys { left: 36px; top: 96px; width: 330px; }
+  .metric { display: grid; grid-template-columns: 52px 1fr 62px; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+  .metric canvas { width: 100%; height: 30px; }
+  .metric b { text-align: right; color: var(--cyan); font-weight: 600; }
+  #cam { left: 36px; bottom: 120px; width: 330px; display: none; }
+  #cam img { width: 100%; display: block; border: 1px solid var(--line); }
+  #task { right: 36px; top: 96px; width: 400px; }
+  .heard { font-size: 15px; color: #fff; margin-bottom: 6px; }
+  .what { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .state { font-size: 13px; letter-spacing: 2px; margin-bottom: 8px; }
+  .reply { font-size: 13px; line-height: 1.5; color: var(--text); max-height: 110px; overflow: hidden; }
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; font-size: 11px; color: rgba(140, 225, 255, 0.85); }
+  .steps li { padding: 3px 0; border-top: 1px dashed rgba(52, 231, 255, 0.15); }
+  #log { right: 36px; bottom: 120px; width: 400px; height: 250px; overflow: hidden; }
+  .line { font-size: 12px; margin: 4px 0; color: var(--muted); }
+  .line b { color: var(--cyan); font-weight: 500; }
+  .line.me b { color: var(--amber); }
+  .core { position: fixed; left: 50%; top: 47%; transform: translate(-50%, -50%); width: 420px; height: 420px; }
+  .core svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .spin { transform-origin: 210px 210px; animation: spin 18s linear infinite; }
+  .spin.rev { animation: spin 11s linear infinite reverse; }
+  .spin.fast { animation-duration: 5s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .core .label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .core .name { font-size: 30px; letter-spacing: 10px; color: #fff; text-shadow: 0 0 22px var(--c, var(--cyan)); }
+  .core .st { margin-top: 8px; font-size: 13px; letter-spacing: 4px; color: var(--c, var(--cyan)); }
+  footer { position: fixed; left: 36px; right: 36px; bottom: 30px; display: flex; gap: 10px; align-items: center; }
+  footer input { flex: 1; background: rgba(4, 18, 28, 0.75); border: 1px solid var(--line); color: #fff; padding: 12px 14px;
+    font: inherit; font-size: 14px; outline: none; }
+  footer input:focus { border-color: var(--cyan); box-shadow: var(--glow); }
+  button { background: transparent; border: 1px solid var(--line); color: var(--cyan); padding: 11px 16px; font: inherit;
+    font-size: 12px; letter-spacing: 2px; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--cyan); box-shadow: var(--glow); outline: none; }
+  button.warn { color: var(--red); border-color: rgba(255, 90, 106, 0.45); }
+  .offline { position: fixed; top: 50%; left: 50%; transform: translate(-50%, 140px); color: var(--red); letter-spacing: 3px; font-size: 12px; display: none; }
+  .gate { font-size: 11px; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  .gate b { color: var(--green); font-weight: 600; }
+  .gate b.off { color: var(--amber); }
+  /* Ban Desktop (beba-hud mo kem #mac): nen gradient cong nghe thay nen den, tinh (khong chay hieu ung nen) cho nhe may */
+  html.mac, html.mac body { background:
+      radial-gradient(70vw 60vh at 12% 8%, rgba(56, 110, 255, 0.55), transparent 62%),
+      radial-gradient(55vw 55vh at 92% 12%, rgba(150, 80, 255, 0.40), transparent 60%),
+      radial-gradient(65vw 60vh at 85% 100%, rgba(0, 210, 200, 0.38), transparent 62%),
+      radial-gradient(50vw 45vh at 20% 100%, rgba(20, 70, 210, 0.40), transparent 60%),
+      linear-gradient(160deg, #0a1030 0%, #081530 45%, #061c2a 100%); }
+  html.mac body::before { opacity: 0.55; }
+  html.mac .panel, html.mac footer input { background: rgba(8, 18, 40, 0.45); backdrop-filter: blur(10px);
+    border-color: rgba(120, 200, 255, 0.30); }
+  @media (max-width: 1280px) { #task, #log { width: 320px; } #sys, #cam { width: 280px; } .core { width: 340px; height: 340px; } }
+  /* Thu nhỏ: cửa sổ HUD nhỏ (Bé Ba chạy nền, gác cổng) chỉ còn lõi, việc đang làm, ô gõ và nút phóng to */
+  @media (max-width: 760px), (max-height: 460px) {
+    .frame, header, #sys, #cam, #log, .offline, .full-only { display: none !important; }
+    .core { left: 62px; top: 50%; width: 104px; height: 104px; }
+    .core .name { font-size: 12px; letter-spacing: 3px; }
+    .core .st { display: none; }
+    #task { left: 124px; right: 8px; top: 8px; width: auto; padding: 8px 10px; clip-path: none; }
+    #task h3, #task .steps, #task .what { display: none; }
+    .heard { font-size: 12px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .state { font-size: 11px; margin-bottom: 2px; }
+    .reply { font-size: 12px; max-height: 34px; }
+    footer { left: 124px; right: 8px; bottom: 8px; gap: 6px; }
+    footer input { padding: 7px 9px; font-size: 12px; }
+    footer button { padding: 7px 9px; font-size: 11px; letter-spacing: 1px; }
+  }
+</style>
+</head>
+<body>
+<script>if (location.hash === "#mac") document.documentElement.classList.add("mac");</script>
+<div class="frame"></div>
+<header>
+  <div class="brand">B.É B.A<small>BEBAOS · NEURAL INTERFACE</small></div>
+  <div class="clock"><span id="time">--:--</span><small id="date"></small></div>
+</header>
+
+<section class="panel" id="sys" aria-label="Tài nguyên máy">
+  <h3>HỆ THỐNG</h3>
+  <div class="metric"><span>CPU</span><canvas id="c-cpu"></canvas><b id="v-cpu">-</b></div>
+  <div class="metric"><span>GPU</span><canvas id="c-gpu"></canvas><b id="v-gpu">-</b></div>
+  <div class="metric"><span>RAM</span><canvas id="c-ram"></canvas><b id="v-ram">-</b></div>
+  <div class="metric"><span>ĐĨA</span><canvas id="c-disk_io"></canvas><b id="v-disk_io">-</b></div>
+  <div class="what" id="eyes" style="margin:8px 0 0"></div>
+</section>
+
+<section class="panel" id="cam" aria-label="Camera">
+  <h3>THỊ GIÁC</h3>
+  <img id="camimg" alt="Hình camera của Bé Ba" />
+</section>
+
+<div class="core" id="core">
+  <svg viewBox="0 0 420 420" aria-hidden="true">
+    <defs><filter id="g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="spin" filter="url(#g)"><circle cx="210" cy="210" r="200" fill="none" stroke="var(--c, #34e7ff)" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 10"/></g>
+    <g class="spin rev"><circle cx="210" cy="210" r="176" fill="none" stroke="var(--c, #34e7ff)" stroke-width="2" stroke-dasharray="120 40 20 40" stroke-opacity=".8"/></g>
+    <g class="spin" id="r3"><circle cx="210" cy="210" r="150" fill="none" stroke="var(--c, #34e7ff)" stroke-width="6" stroke-dasharray="4 14" stroke-opacity=".55"/></g>
+    <circle id="lvl" cx="210" cy="210" r="128" fill="none" stroke="var(--c, #34e7ff)" stroke-width="5" stroke-linecap="round"
+            transform="rotate(-90 210 210)" stroke-dasharray="0 805" filter="url(#g)"/>
+    <circle cx="210" cy="210" r="112" fill="rgba(52,231,255,.04)" stroke="var(--c, #34e7ff)" stroke-opacity=".5"/>
+    <g class="spin rev fast"><path d="M210 120 A90 90 0 0 1 300 210" fill="none" stroke="var(--c, #34e7ff)" stroke-width="3" filter="url(#g)"/>
+      <path d="M210 300 A90 90 0 0 1 120 210" fill="none" stroke="var(--c, #34e7ff)" stroke-width="3" filter="url(#g)"/></g>
+  </svg>
+  <div class="label"><div class="name">BÉ BA</div><div class="st" id="state">ĐANG KHỞI ĐỘNG</div></div>
+</div>
+<div class="offline" id="offline">MẤT KẾT NỐI VỚI BÉ BA</div>
+
+<section class="panel" id="task" aria-label="Việc đang làm" aria-live="polite">
+  <h3>TÁC VỤ</h3>
+  <div class="gate" id="gate"></div>
+  <div class="heard" id="t-heard">Chưa có việc nào.</div>
+  <div class="what" id="t-what">Gọi "Bé Ba" hoặc gõ ở dưới.</div>
+  <div class="state" id="t-state"></div>
+  <div class="reply" id="t-reply"></div>
+  <ul class="steps" id="t-steps"></ul>
+</section>
+
+<section class="panel" id="log" aria-label="Nhật ký hội thoại"><h3>NHẬT KÝ</h3><div id="lines"></div></section>
+
+<footer>
+  <input id="ask" placeholder="Gõ câu hỏi hoặc lệnh cho Bé Ba rồi Enter..." aria-label="Câu hỏi cho Bé Ba" />
+  <button id="b-wake">GỌI</button>
+  <button id="b-view">THU NHỎ</button>
+  <button id="b-pause" class="full-only">DỪNG</button>
+  <button id="b-eyes" class="full-only">MẮT</button>
+  <button id="b-cam" class="full-only">CAMERA</button>
+  <button id="b-wrong" class="full-only">SAI</button>
+  <button id="b-quit" class="warn full-only">TẮT</button>
+</footer>
+
+<script>
+const TOKEN = "__BEBA_TOKEN__";  // panel.py thay bằng mã của lần chạy này khi phục vụ trang
+const COLORS = { "đang nghe": "#34e7ff", "đang nghĩ": "#ffb547", "đang nói": "#4dffa6", "chờ gọi tên": "#7a8a99", "tạm dừng": "#7a8a99" };
+const TASK = { "đang làm": ["⏳", "#ffb547"], "xong": ["✓", "#4dffa6"], "chưa được": ["✕", "#ff5a6a"],
+  "chờ anh xác nhận": ["?", "#ffb547"], "anh đánh dấu sai": ["✕", "#ff5a6a"], "chưa gọi tên": ["…", "#7a8a99"] };
+const $ = (id) => document.getElementById(id);
+let paused = false, eyesOff = false, camOn = false, armed = 0, fails = 0, view = "full";
+
+async function cmd(action, text = "") {
+  try {
+    await fetch("/cmd", { method: "POST", headers: { "Content-Type": "application/json", "X-BeBa": TOKEN },
+      body: JSON.stringify({ action, text }) });
+  } catch (e) { /* trạng thái sẽ báo mất kết nối */ }
+}
+
+function spark(id, vals, top) {
+  const c = $("c-" + id), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const x = c.getContext("2d"); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+  const v = vals.slice(-60); if (v.length < 2) return;
+  const max = top || Math.max(50, ...v), step = w / 59;
+  x.beginPath();
+  v.forEach((p, i) => { const px = w - (v.length - 1 - i) * step, py = h - (p / max) * (h - 2) - 1; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+  x.strokeStyle = "#34e7ff"; x.lineWidth = 1.4; x.shadowColor = "#34e7ff"; x.shadowBlur = 6; x.stroke();
+  x.lineTo(w, h); x.lineTo(w - (v.length - 1) * step, h); x.closePath();
+  x.fillStyle = "rgba(52,231,255,.10)"; x.shadowBlur = 0; x.fill();
+}
+
+function render(s) {
+  const st = s.status || "";
+  const col = COLORS[st] || "#34e7ff";
+  document.documentElement.style.setProperty("--c", col);
+  $("state").textContent = st.toUpperCase() + (s.awake || !st.includes("chờ") ? "" : "  ·  GỌI \"BÉ BA\"");
+  const th = s.threshold || 0.03, lv = Math.min(1, (s.level || 0) / (2 * th));
+  $("lvl").setAttribute("stroke-dasharray", `${(lv * 805).toFixed(0)} 805`);
+  paused = st === "tạm dừng"; eyesOff = s.eyes === "tắt";
+  $("b-pause").textContent = paused ? "NGHE" : "DỪNG";
+  $("b-eyes").textContent = eyesOff ? "MỞ MẮT" : "TẮT MẮT";
+  view = s.view || "full";
+  $("b-view").textContent = view === "full" ? "THU NHỎ" : "PHÓNG TO";
+  const g = s.gate || {};
+  $("gate").replaceChildren();
+  if (g.dang_nhap) {  // gác cổng chạy nền: đăng nhập sai, người lạ trước camera
+    const on = (t) => /^đang/.test(t || "");
+    const add = (label, text) => { const b = document.createElement("b"); b.textContent = text; if (!on(text)) b.className = "off";
+      $("gate").append(label, b, "  "); };
+    add("🛡 ĐĂNG NHẬP ", g.dang_nhap);
+    add("· CAMERA ", g.camera || "?");
+    $("gate").append(g.khoa_man_hinh ? "· tự khoá máy khi lạ" : "· không tự khoá");
+  }
+  const m = s.metrics || {};
+  for (const k of ["cpu", "gpu", "ram"]) { spark(k, m[k] || [], 100); const v = (m[k] || []).slice(-1)[0]; $("v-" + k).textContent = v == null ? "-" : v.toFixed(0) + "%"; }
+  spark("disk_io", m.disk_io || []); const d = (m.disk_io || []).slice(-1)[0];
+  $("v-disk_io").textContent = d == null ? "-" : d.toFixed(0) + "MB/s";
+  $("eyes").textContent = "RAM " + (s.ram || "?") + " · ổ đầy " + (m.disk_used || 0).toFixed(0) + "% · " + (eyesOff ? "mắt tắt" : (s.eyes || ""));
+  const t = s.task || {};
+  if (t.nghe) {
+    const [ic, c] = TASK[t.trang_thai] || ["•", "#34e7ff"];
+    $("t-heard").textContent = "“" + t.nghe + "”";
+    $("t-what").textContent = "→ " + (t.viec || "");
+    const secs = t.trang_thai === "đang làm" ? t.giay : ((t.ms || 0) / 1000).toFixed(1);
+    $("t-state").innerHTML = ""; const sp = document.createElement("span"); sp.style.color = c;
+    sp.textContent = `${ic} ${String(t.trang_thai || "").toUpperCase()} · ${secs}s`; $("t-state").appendChild(sp);
+    $("t-reply").textContent = t.tra_loi || "";
+    $("t-steps").replaceChildren(...(t.buoc || []).map((b) => { const li = document.createElement("li"); li.textContent = b; return li; }));
+  }
+  $("lines").replaceChildren(...(s.log || []).slice(-9).map((e) => {
+    const d = document.createElement("div"); d.className = "line" + (e.who === "anh" ? " me" : "");
+    const b = document.createElement("b"); b.textContent = e.t.slice(0, 5) + " " + e.who + ": ";
+    d.append(b, document.createTextNode(e.text)); return d;
+  }));
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/state", { cache: "no-store" });
+    render(await r.json()); fails = 0; $("offline").style.display = "none";
+  } catch (e) { if (++fails > 3) $("offline").style.display = "block"; }
+  if (armed && --armed === 0) $("b-quit").textContent = "TẮT";
+}
+
+function clock() {
+  const n = new Date();
+  $("time").textContent = n.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  $("date").textContent = n.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).toUpperCase();
+}
+
+$("ask").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { cmd("ask", e.target.value); e.target.value = ""; } });
+$("b-wake").onclick = () => cmd("wake");
+$("b-pause").onclick = () => cmd(paused ? "resume" : "pause");
+$("b-eyes").onclick = () => cmd(eyesOff ? "eyes_on" : "eyes_off");
+$("b-wrong").onclick = () => cmd("wrong");
+$("b-view").onclick = () => cmd(view === "full" ? "view_mini" : "view_full");
+$("b-cam").onclick = () => { camOn = !camOn; $("cam").style.display = camOn ? "block" : "none"; };
+$("b-quit").onclick = () => {  // bấm 2 lần trong 3 giây mới tắt, tránh bấm nhầm
+  if (armed) { cmd("quit"); $("b-quit").textContent = "ĐANG TẮT"; return; }
+  armed = 4; $("b-quit").textContent = "CHẮC CHƯA?";
+};
+setInterval(() => { if (camOn && !eyesOff) $("camimg").src = "/cam?n=" + encodeURIComponent("máy") + "&t=" + Date.now(); }, 700);
+setInterval(tick, 700); setInterval(clock, 1000); tick(); clock();
+</script>
+</body>
+</html>

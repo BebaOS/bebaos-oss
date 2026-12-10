@@ -1,0 +1,61 @@
+{
+  "name": "dock",
+  "layer": "top",
+  "position": "bottom",
+  "height": 64,
+  "margin-bottom": 8,
+  "spacing": 0,
+  "modules-center": [
+    "image#files",
+    "image#web",
+    "image#term",
+    "image#office",
+    "image#beba",
+    "custom/sep",
+    "wlr/taskbar"
+  ],
+  "image#files": {
+    "path": "/usr/share/icons/Papirus/48x48/apps/system-file-manager.svg",
+    "size": 44,
+    "on-click": "thunar",
+    "tooltip": false
+  },
+  "image#web": {
+    "path": "/usr/share/icons/Papirus/48x48/apps/chromium.svg",
+    "size": 44,
+    "on-click": "chromium",
+    "tooltip": false
+  },
+  "image#term": {
+    "path": "/usr/share/icons/Papirus/48x48/apps/utilities-terminal.svg",
+    "size": 44,
+    "on-click": "foot",
+    "tooltip": false
+  },
+  "image#office": {
+    "path": "/usr/share/icons/Papirus/48x48/apps/libreoffice-writer.svg",
+    "size": 44,
+    "on-click": "libreoffice --writer",
+    "tooltip": false
+  },
+  "image#beba": {
+    "path": "/etc/bebaos/bebaos-logo-3d.svg",
+    "size": 44,
+    "on-click": "beba-hud toggle",
+    "tooltip": false
+  },
+  "custom/sep": {
+    "format": "",
+    "tooltip": false
+  },
+  "wlr/taskbar": {
+    "icon-size": 44,
+    "icon-theme": "Papirus-Dark",
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "ignore-list": [
+      "foot-hidden"
+    ]
+  }
+}

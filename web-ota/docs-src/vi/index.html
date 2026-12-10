@@ -1,0 +1,38 @@
+<h1>Tài liệu BebaOS</h1>
+<p class="sub">BebaOS là hệ điều hành dựng trên Debian 13 (Trixie): giao diện kiểu JARVIS, trợ lý giọng nói Bé Ba, bảo mật nhiều lớp và tự cập nhật bằng gói có chữ ký. Tài liệu này đi từ lúc tải file đến khi cấu hình chi tiết.</p>
+
+<h2>Các phiên bản</h2>
+<div class="tbl"><table>
+<tr><th>Bản</th><th>Dành cho</th><th>Giao diện</th><th>Trình cài</th><th>Bé Ba</th></tr>
+<tr><td><b>Desktop</b></td><td>Máy cá nhân, văn phòng</td><td>labwc + Waybar + HUD JARVIS</td><td>Calamares (đồ họa)</td><td>Có</td></tr>
+<tr><td><b>Minimal</b></td><td>Máy yếu, người quen dòng lệnh</td><td>Terminal</td><td>debian-installer (văn bản)</td><td>Không</td></tr>
+<tr><td><b>Server</b></td><td>VPS, máy chủ vật lý</td><td>Terminal</td><td>debian-installer (văn bản)</td><td>Không</td></tr>
+</table></div>
+<p class="small">Cả ba bản chỉ chạy trên máy 64-bit x86 (amd64). Desktop là bản được thử nhiều nhất; Minimal và Server là bản đầu.</p>
+
+<h2>Cấu hình máy đề nghị</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Desktop</th><th>Minimal / Server</th></tr>
+<tr><td>CPU</td><td>64-bit, 4 nhân trở lên</td><td>64-bit, 1 nhân trở lên</td></tr>
+<tr><td>RAM</td><td>8GB (Bé Ba chạy mô hình AI ngay trên máy)</td><td>1GB trở lên</td></tr>
+<tr><td>Ổ đĩa</td><td>64GB trở lên</td><td>16GB trở lên</td></tr>
+<tr><td>Khác</td><td>Micro, loa; camera nếu dùng nhận mặt</td><td>Mạng để cập nhật</td></tr>
+</table></div>
+
+<h2>Đọc theo thứ tự</h2>
+<ol class="steps">
+<li><b><a href="/docs/vi/download/">Tải và kiểm tra</a></b>Chọn bản, tải ISO, kiểm chữ ký và mã băm.</li>
+<li><b><a href="/docs/vi/install/">Cài đặt</a></b>Ghi USB, khởi động, cài vào ổ cứng.</li>
+<li><b><a href="/docs/vi/first-boot/">Sau khi cài</a></b>Đổi mật khẩu, nối mạng, gõ tiếng Việt, cài bộ não AI.</li>
+<li><b><a href="/docs/vi/desktop/">Giao diện Desktop</a></b> và <b><a href="/docs/vi/be-ba/">Trợ lý Bé Ba</a></b>Dùng hằng ngày.</li>
+<li><b><a href="/docs/vi/updates/">Cập nhật</a></b>, <b><a href="/docs/vi/configuration/">Cấu hình</a></b>, <b><a href="/docs/vi/security/">Bảo mật</a></b>Khi cần chỉnh sâu.</li>
+</ol>
+
+<h2>Đường dẫn quan trọng</h2>
+<div class="tbl"><table>
+<tr><th>Địa chỉ</th><th>Dùng để</th></tr>
+<tr><td><a href="https://ota.bebaos.io.vn/releases/">ota.bebaos.io.vn/releases/</a></td><td>Kho tải: ISO, gói .deb, SHA256SUMS, chữ ký</td></tr>
+<tr><td><a href="https://ota.bebaos.io.vn/keys/">ota.bebaos.io.vn/keys/</a></td><td>Khóa công khai và vân tay khóa ký</td></tr>
+<tr><td><code>https://repo.bebaos.io.vn/debian</code></td><td>Kho APT có chữ ký (máy tự dùng)</td></tr>
+<tr><td><a href="/changelog/">bebaos.io.vn/changelog/</a></td><td>Thay đổi từng phiên bản</td></tr>
+</table></div>

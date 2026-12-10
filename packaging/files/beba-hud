@@ -1,0 +1,34 @@
+#!/bin/sh
+# Cửa sổ HUD của Bé Ba trên BebaOS (labwc):
+#   beba-hud open     mở HUD (thu nhỏ, góc dưới phải) nếu chưa mở
+#   beba-hud full     toàn màn hình (đang làm việc với Bé Ba)
+#   beba-hud mini     thu nhỏ (Bé Ba chạy nền, gác cổng)
+#   beba-hud toggle   đổi qua lại (phím Super+B)
+# Bé Ba (beba-voice) tự gọi full / mini; đóng HUD không tắt Bé Ba.
+ID=beba-hud
+STATE="${XDG_RUNTIME_DIR:-/tmp}/beba-hud.view"
+URL="http://127.0.0.1:8765"
+# Ban Desktop: HUD nen gradient (#mac chi doc o trinh duyet, may chu Be Ba khong thay)
+[ "$(cat /etc/bebaos/edition 2>/dev/null)" = desktop ] && URL="$URL/#mac"
+
+# Chong nhan ban cua so: nhan dien HUD qua thu muc ho so chromium rieng (--user-data-dir),
+# khong qua app_id (chromium tren Wayland dat app_id khong bang "beba-hud" nen cach cu luon tuong chua mo -> moi lan goi lai de ra 1 cua so).
+running() { pgrep -f "beba-hud-profile" >/dev/null 2>&1; }
+
+open_hud() {
+    running && return 0
+    chromium --app="$URL" --class="$ID" --user-data-dir="${XDG_RUNTIME_DIR:-/tmp}/beba-hud-profile" \
+        --enable-features=UseOzonePlatform --ozone-platform=wayland --no-first-run >/dev/null 2>&1 &
+    echo mini > "$STATE"
+}
+
+case "${1:-toggle}" in
+    open) open_hud ;;
+    full) open_hud; wlrctl toplevel fullscreen "app_id:$ID" && wlrctl toplevel focus "app_id:$ID"; echo full > "$STATE" ;;
+    mini) wlrctl toplevel unfullscreen "app_id:$ID"; echo mini > "$STATE" ;;
+    toggle)
+        if ! running; then open_hud
+        elif [ "$(cat "$STATE" 2>/dev/null)" = full ]; then exec "$0" mini
+        else exec "$0" full; fi ;;
+    *) echo "dùng: beba-hud open|full|mini|toggle" >&2; exit 2 ;;
+esac

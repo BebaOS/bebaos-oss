@@ -1,0 +1,40 @@
+<h1>Minimal và Server</h1>
+<p class="sub">Hai bản dòng lệnh, không giao diện, không Bé Ba. Server có thêm SSH, cloud-init, đồng bộ giờ và tác tử máy ảo cho VPS.</p>
+
+<div class="tbl"><table>
+<tr><th></th><th>Minimal</th><th>Server</th></tr>
+<tr><td>Công cụ</td><td>vim, git, tmux, rsync, wget, btop, ssh client</td><td>openssh-server, unattended-upgrades, cloud-init, chrony, qemu-guest-agent, btop</td></tr>
+<tr><td>Bảo mật</td><td>Tường lửa nftables chặn mọi kết nối vào, AppArmor, auditd</td><td>Như Minimal, nhưng tường lửa mở sẵn cổng SSH 22</td></tr>
+<tr><td>Cập nhật</td><td>APT của Debian</td><td>APT của Debian, bản vá bảo mật tự cài (unattended-upgrades)</td></tr>
+</table></div>
+
+<h2>SSH cho Server</h2>
+<p>Bản Server mở sẵn cổng 22 trong tường lửa, cài xong là SSH vào được bằng tài khoản đã tạo lúc cài. Các cổng khác vẫn đóng.</p>
+<p class="note">ISO Server <b>1.0.2</b> chưa mở cổng 22. Với bản này, vào máy bằng màn hình console (VPS: nút Console / VNC trên trang quản lý của nhà cung cấp) và làm bước 1 trước khi đóng console.</p>
+<ol class="steps">
+<li><b>Chỉ với 1.0.2: mở cổng 22</b>Sửa <code>/etc/nftables.conf</code>, trong <code>chain input</code> thêm dưới dòng <code>ct state invalid drop</code>:
+<pre>tcp dport 22 accept</pre>
+<pre>sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables
+sudo systemctl enable --now ssh</pre></li>
+<li><b>Đăng nhập bằng khóa, tắt mật khẩu</b>Trên máy của anh:
+<pre>ssh-keygen -t ed25519
+ssh-copy-id ten-user@IP_MAY_CHU</pre>
+Thử đăng nhập bằng khóa được rồi mới tắt đăng nhập mật khẩu trên máy chủ:
+<pre>echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-bebaos.conf
+echo 'PermitRootLogin no' | sudo tee -a /etc/ssh/sshd_config.d/10-bebaos.conf
+sudo systemctl restart ssh</pre></li>
+</ol>
+
+<h2>Cập nhật</h2>
+<pre>sudo apt update &amp;&amp; sudo apt full-upgrade</pre>
+<p>Server tự cài bản vá bảo mật của Debian mỗi ngày. Bật / tắt: <code>sudo dpkg-reconfigure unattended-upgrades</code>. Xem đã cài gì: <code>cat /var/log/unattended-upgrades/unattended-upgrades.log</code>.</p>
+
+<h2>VPS và cloud-init</h2>
+<ul>
+<li>Nhà cung cấp hỗ trợ cloud-init (user-data) thì cloud-init tự đặt tên máy, khóa SSH, mạng ở lần khởi động đầu.</li>
+<li><code>qemu-guest-agent</code> giúp trang quản lý VPS (Proxmox, KVM) tắt / chụp snapshot máy đúng cách.</li>
+<li>Giờ hệ thống đồng bộ bằng chrony: <code>chronyc tracking</code>.</li>
+</ul>
+
+<h2>Mở thêm dịch vụ</h2>
+<p>Cài web server, cơ sở dữ liệu... như Debian bình thường (<code>sudo apt install nginx</code>), rồi mở đúng cổng cần thiết trong <code>/etc/nftables.conf</code> như ở trên. Xem thêm <a href="/docs/vi/security/">Bảo mật</a>.</p>

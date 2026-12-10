@@ -1,0 +1,52 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "spacing": 8,
+  "modules-left": ["custom/beba-menu", "custom/install-os", "wlr/taskbar"],
+  "modules-center": ["clock"],
+  "modules-right": ["custom/ota", "custom/security-shield", "custom/beba-ai", "network", "pulseaudio", "tray"],
+
+  "custom/beba-menu": {
+    "format": "🛡️ BebaOS",
+    "on-click": "fuzzel",
+    "tooltip": false
+  },
+  "custom/install-os": {
+    "exec": "echo '💿 Install OS'",
+    "exec-if": "grep -q boot=live /proc/cmdline",
+    "interval": "once",
+    "on-click": "bebaos-install",
+    "tooltip": true,
+    "tooltip-format": "Install BebaOS to Disk (Calamares)"
+  },
+  "custom/ota": {
+    "exec": "bebaos-ota-status",
+    "return-type": "json",
+    "interval": 300,
+    "on-click": "foot -T 'BebaOS Update' sh -c 'pkexec beba-ota-update; echo; echo Enter de dong; read x'",
+    "tooltip": true
+  },
+  "custom/security-shield": {
+    "format": "🔒 MAC: ON",
+    "tooltip": true,
+    "tooltip-format": "AppArmor + nftables Firewall Active"
+  },
+  "custom/beba-ai": {
+    "format": "🧠 Bé Ba: Ready",
+    "on-click": "beba-hud toggle",
+    "tooltip": true,
+    "tooltip-format": "Bé Ba: thu nhỏ / toàn màn hình (Super+B)"
+  },
+  "clock": {
+    "format": "{:%H:%M  %d/%m/%Y}"
+  },
+  "network": {
+    "format-wifi": "📶 {essid}",
+    "format-ethernet": "🌐 {ifname}",
+    "format-disconnected": "⚠️ Offline"
+  },
+  "pulseaudio": {
+    "format": "🔊 {volume}%"
+  }
+}

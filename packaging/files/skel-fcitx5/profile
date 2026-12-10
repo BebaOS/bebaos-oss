@@ -1,0 +1,16 @@
+[Groups/0]
+# Nhom mac dinh: go tieng Anh (keyboard-us) va tieng Viet (unikey). Ctrl+Space de doi qua lai.
+Name=Mặc định
+Default Layout=us
+DefaultIM=keyboard-us
+
+[Groups/0/Items/0]
+Name=keyboard-us
+Layout=
+
+[Groups/0/Items/1]
+Name=unikey
+Layout=
+
+[GroupOrder]
+0=Mặc định

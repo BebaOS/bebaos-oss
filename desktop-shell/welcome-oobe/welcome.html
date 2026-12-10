@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Welcome to BebaOS</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'JetBrains Mono', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #000; color: #e8f1ff; display: flex; align-items: center; justify-content: center; }
+    .box { width: 760px; border: 1px solid rgba(0,229,255,0.35); background: rgba(8,12,20,0.9); padding: 28px; border-radius: 16px; box-shadow: 0 0 40px rgba(0,229,255,0.12); }
+    .steps { display: flex; gap: 10px; margin: 18px 0; font-size: 12px; }
+    .step { flex: 1; padding: 8px; border: 1px solid rgba(255,255,255,0.15); text-align: center; }
+    .step.on { border-color: #00e5ff; color: #00e5ff; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+    .card { border: 1px solid rgba(255,255,255,0.12); padding: 14px; border-radius: 10px; }
+    button { background: transparent; color: #00e5ff; border: 1px solid #00e5ff; padding: 10px 16px; cursor: pointer; font-weight: 700; }
+    button:hover { background: rgba(0,229,255,0.15); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="text-align:center;">
+      <h1 style="margin:0;letter-spacing:4px;color:#00e5ff;">BebaOS</h1>
+      <p style="margin:6px 0 0;font-size:12px;color:#ff2e88;">FIRST-BOOT SETUP & SYSTEM INSTALLER</p>
+    </div>
+    <div class="steps">
+      <div class="step on">1. Language</div>
+      <div class="step on">2. Cable / Wi-Fi</div>
+      <div class="step">3. Partitioning</div>
+      <div class="step">4. Neural HUD</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Language / Ngôn ngữ</h3>
+        <button onclick="setLang('en_US')">English (Default)</button>
+        <button onclick="setLang('vi_VN')">Tiếng Việt</button>
+      </div>
+      <div class="card">
+        <h3>Network (Cable / Wi-Fi)</h3>
+        <div id="netStatus" style="font-size:12px;">NetworkManager: Auto-Detecting Ethernet & Wi-Fi...</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:18px;">
+      <span>UI User: <b>admin</b> (Non-Root)</span>
+      <button onclick="window.location.href='http://127.0.0.1:8765'">ENTER BÉ BA HUD &rarr;</button>
+    </div>
+  </div>
+  <script>
+    async function setLang(l) {
+      await fetch('http://127.0.0.1:8765/api/lang', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({locale:l}) });
+    }
+  </script>
+</body>
+</html>

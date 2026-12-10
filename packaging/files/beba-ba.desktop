@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Bé Ba
+GenericName=Trợ lý AI
+Comment=Trợ lý AI của BebaOS - gọi, hỏi, điều khiển máy bằng giọng nói
+Exec=beba-hud open
+Icon=/etc/bebaos/bebaos-logo-3d.svg
+Terminal=false
+Categories=Utility;System;
+StartupWMClass=beba-hud
+Keywords=beba;ai;assistant;tro ly;

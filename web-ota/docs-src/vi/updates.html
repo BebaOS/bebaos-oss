@@ -1,0 +1,39 @@
+<h1>Cập nhật</h1>
+<p class="sub">Mọi thứ BebaOS thêm vào Debian nằm trong một gói <code>bebaos-core</code> có chữ ký. Mỗi bản phát hành là một phiên bản mới của gói này. Máy chỉ cài khi chữ ký đúng.</p>
+
+<h2>Ba loại bản phát hành</h2>
+<div class="types">
+<div class="type t-patch"><b>PATCH x.y.Z</b><div class="small">Vá lỗi, bảo mật. Cài trong nền, không cần khởi động lại.</div></div>
+<div class="type t-minor"><b>MINOR x.Y.0</b><div class="small">Tính năng mới. Cài trong nền, Bé Ba tự khởi động lại.</div></div>
+<div class="type t-major"><b>MAJOR X.0.0</b><div class="small">Bản lớn. Cài xong máy nhắc khởi động lại.</div></div>
+</div>
+
+<h2>Cách cập nhật</h2>
+<ol class="steps">
+<li><b>Tự động (mặc định)</b>Máy kiểm tra 15 phút sau khi bật và cứ 6 tiếng một lần. Có bản mới thì tự tải, kiểm chữ ký, tự cài và báo lên màn hình. Cùng lúc máy cài các bản vá bảo mật của Debian.</li>
+<li><b>Bấm biểu tượng cập nhật</b>Trên thanh trên cùng (Desktop). Cửa sổ Terminal mở ra, nhập mật khẩu.</li>
+<li><b>Dòng lệnh</b>
+<pre>sudo beba-ota-update            # kiểm tra và cài
+beba-ota-update --check         # chỉ xem có bản mới không
+sudo apt update &amp;&amp; sudo apt upgrade   # cách APT thông thường, cũng nhận bebaos-core</pre></li>
+<li><b>Tải gói về và bấm đúp</b>Vào thư mục phiên bản trên <a href="https://ota.bebaos.io.vn/releases/desktop/latest/">ota.bebaos.io.vn</a>, tải <code>bebaos-core_*.deb</code>, mở file. Trình cài đối chiếu với danh sách đã ký, hiện tên và phiên bản, hỏi lại rồi mới cài. Gói không phải bản chính thức bị từ chối.</li>
+</ol>
+
+<h2>Xem trạng thái</h2>
+<pre>cat /var/lib/bebaos/ota-status.json
+systemctl list-timers beba-ota-update.timer
+journalctl -u beba-ota-update -n 50</pre>
+
+<h2>Tạm dừng cập nhật tự động</h2>
+<pre>sudo systemctl disable --now beba-ota-update.timer   # tắt
+sudo systemctl enable --now beba-ota-update.timer    # bật lại</pre>
+<p class="note">Tắt cập nhật tự động thì máy cũng không tự nhận bản vá bảo mật. Nhớ cập nhật tay thường xuyên.</p>
+
+<h2>Kho APT của BebaOS</h2>
+<p>Gói <code>bebaos-core</code> tự thêm kho này, không cần làm gì. Để tham khảo, file <code>/etc/apt/sources.list.d/bebaos.sources</code>:</p>
+<pre>Types: deb
+URIs: https://repo.bebaos.io.vn/debian
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/bebaos-archive-keyring.gpg</pre>
+<p>File cấu hình anh đã sửa trong <code>/etc</code> được giữ nguyên khi cập nhật.</p>

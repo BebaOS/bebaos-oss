@@ -1,0 +1,12 @@
+# BebaOS: không giải nén tài liệu, man page, bản dịch ngoài tiếng Việt và tiếng Anh (bớt khoảng 400MB).
+# Giữ file copyright (giấy phép) của mọi gói.
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/man/*
+path-exclude=/usr/share/info/*
+path-exclude=/usr/share/help/*
+path-exclude=/usr/share/lintian/*
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/vi/*
+path-include=/usr/share/locale/en*
+path-include=/usr/share/locale/locale.alias

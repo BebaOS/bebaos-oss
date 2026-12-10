@@ -1,0 +1,71 @@
+<h1>Configuration</h1>
+<p class="sub">Where configuration files live, the variables that tune Bé Ba, and the background services. Files in <code>/etc</code> are package configuration files: if you edit one, updates keep your version.</p>
+
+<h2>Configuration files</h2>
+<div class="tbl"><table>
+<tr><th>File</th><th>Contents</th></tr>
+<tr><td><code>/etc/bebaos/bebaos.toml</code></td><td>Main settings: version, update servers, the system service's AI, voice, behavior learning, dynamic firewall, HUD port, keys / gestures</td></tr>
+<tr><td><code>/etc/bebaos/security_rules.toml</code></td><td>Blocked commands, allowed read-only commands, suspicious behavior patterns (reverse shells, port scans, privilege escalation...)</td></tr>
+<tr><td><code>/etc/bebaos/labwc/</code></td><td>Shortcuts (<code>rc.xml</code>), right-click menu (<code>menu.xml</code>), programs started at login (<code>autostart</code>)</td></tr>
+<tr><td><code>/etc/bebaos/waybar/</code></td><td>Top bar: <code>config.jsonc</code>, <code>style.css</code></td></tr>
+<tr><td><code>/etc/nftables.conf</code></td><td>Firewall</td></tr>
+<tr><td><code>/etc/sysctl.d/99-bebaos-hardening.conf</code></td><td>Kernel hardening parameters</td></tr>
+<tr><td><code>/etc/apparmor.d/opt.beba-ai.beba_daemon</code></td><td>AppArmor profile of the guard service</td></tr>
+<tr><td><code>/etc/audit/rules.d/bebaos-audit.rules</code></td><td>Audit logging rules</td></tr>
+<tr><td><code>~/.config/fcitx5/</code></td><td>Per-user input method</td></tr>
+<tr><td><code>~/.config/fuzzel/fuzzel.ini</code></td><td>App launcher</td></tr>
+<tr><td><code>~/.config/bebaos/secrets.json</code></td><td>Bé Ba's private settings (IP cameras, Home Assistant). Never share this file.</td></tr>
+</table></div>
+<p>After editing, reload the matching part:</p>
+<pre>sudo systemctl restart beba-ai          # after bebaos.toml / security_rules.toml
+sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables   # check syntax, then reload the firewall
+sudo sysctl --system                    # after sysctl changes
+labwc --reconfigure                     # after shortcut changes (or log out and in)</pre>
+
+<h2 id="beba">Tuning Bé Ba</h2>
+<p>Bé Ba runs as the logged-in user (the user service <code>beba-voice</code>). Tune it with environment variables in an override file:</p>
+<pre>systemctl --user edit beba-voice</pre>
+<p>Add this in the empty section and save:</p>
+<pre>[Service]
+Environment=BEBA_CITY=Da Nang
+Environment=BEBA_CITY_SAY=Đà Nẵng
+Environment=BEBA_STT_LANG=auto</pre>
+<pre>systemctl --user restart beba-voice</pre>
+<div class="tbl"><table>
+<tr><th>Variable</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>BEBA_MODEL</code></td><td><code>qwen2.5:3b</code></td><td>Ollama chat model. Strong machines can use <code>qwen2.5:7b</code> (pull it first: <code>ollama pull qwen2.5:7b</code>)</td></tr>
+<tr><td><code>BEBA_VISION_MODEL</code></td><td><code>moondream</code></td><td>Image model ("what do you see")</td></tr>
+<tr><td><code>BEBA_WHISPER</code></td><td><code>small</code></td><td>Speech model: <code>small</code>, <code>medium</code>, <code>large-v3-turbo</code> (bigger is more accurate, slower)</td></tr>
+<tr><td><code>BEBA_STT_LANG</code></td><td><code>vi</code></td><td><code>vi</code> is most accurate; <code>auto</code> if you often speak whole English sentences</td></tr>
+<tr><td><code>BEBA_VIENEU_VOICE</code></td><td><code>Thùy Dung</code></td><td>Speaking voice. Others: <code>Thục Đoan</code>, <code>Mỹ Duyên</code>, <code>Kim Thanh</code></td></tr>
+<tr><td><code>BEBA_CITY</code> / <code>BEBA_CITY_SAY</code></td><td>Ho Chi Minh City / Sài Gòn</td><td>Weather location (English name) and the name Bé Ba says</td></tr>
+<tr><td><code>BEBA_CAMERA</code></td><td><code>0</code></td><td>Camera index on machines with several cameras</td></tr>
+<tr><td><code>BEBA_COMMAND_WINDOW</code></td><td><code>60</code></td><td>Seconds after a conversation during which commands need no name</td></tr>
+<tr><td><code>BEBA_GATE</code></td><td><code>1</code></td><td><code>0</code> turns off stranger / failed-login watching</td></tr>
+<tr><td><code>BEBA_GATE_LOCK</code></td><td><code>1</code></td><td><code>0</code> warns only, does not lock the screen</td></tr>
+<tr><td><code>BEBA_GATE_AWAY</code></td><td><code>90</code></td><td>Seconds without seeing a known face before you count as away</td></tr>
+</table></div>
+
+<h2>Background services</h2>
+<div class="tbl"><table>
+<tr><th>Service</th><th>Job</th><th>Check with</th></tr>
+<tr><td><code>beba-voice</code> (user)</td><td>Bé Ba listening, speaking, seeing</td><td><code>systemctl --user status beba-voice</code></td></tr>
+<tr><td><code>beba-ai</code></td><td>Security guard: watches for suspicious processes, blocks IPs in the firewall</td><td><code>systemctl status beba-ai</code></td></tr>
+<tr><td><code>bebaos-ai-setup</code></td><td>First-boot AI setup</td><td><code>journalctl -u bebaos-ai-setup</code></td></tr>
+<tr><td><code>beba-ota-update.timer</code></td><td>Update check every 6 hours</td><td><code>systemctl list-timers</code></td></tr>
+<tr><td><code>bebaos-cache-clean.timer</code></td><td>Daily cleanup: APT cache, logs older than 7 days, temp files</td><td><code>systemctl list-timers</code></td></tr>
+<tr><td><code>nftables</code>, <code>apparmor</code>, <code>auditd</code></td><td>Firewall, access control, audit log</td><td><code>systemctl status nftables</code></td></tr>
+</table></div>
+<p>Clean up now instead of waiting: <code>sudo bebaos-cache-clean</code>.</p>
+
+<h2>BebaOS commands</h2>
+<div class="tbl"><table>
+<tr><th>Command</th><th>Job</th></tr>
+<tr><td><code>beba-ota-update [--check]</code></td><td>Update BebaOS</td></tr>
+<tr><td><code>bebaos-ota-status</code></td><td>Update status as JSON (used by the top bar)</td></tr>
+<tr><td><code>beba-security-level basic|enhanced|maximum</code></td><td>Change the security level (see <a href="/docs/en/security/">Security</a>)</td></tr>
+<tr><td><code>bebaos-cache-clean</code></td><td>Clean caches and old logs</td></tr>
+<tr><td><code>bebaos-install-deb file.deb</code></td><td>Install a <code>.deb</code> with checks (double-clicking a file runs this)</td></tr>
+<tr><td><code>bebaos-ai-setup</code></td><td>Reinstall the AI (Ollama, model, libraries)</td></tr>
+<tr><td><code>beba-hud open|toggle</code></td><td>Open / shrink the HUD</td></tr>
+</table></div>

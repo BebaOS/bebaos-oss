@@ -1,0 +1,22 @@
+# Bé Ba trên Linux (BebaOS, Ubuntu): cài trong venv riêng /opt/bebaos/venv, không đụng Python hệ thống của Debian
+numpy
+sounddevice
+faster-whisper
+opencv-contrib-python-headless
+mediapipe
+pillow
+ddgs
+sympy
+psutil
+soxr
+sea-g2p
+# vieneu cài riêng không kèm phụ thuộc (requirements-linux-nodeps.txt): nó kéo gradio + librosa (vài trăm MB)
+# mà Bé Ba không dùng (gradio chỉ cho bản XPU). Đây là các phụ thuộc vieneu thực sự cần:
+onnxruntime
+soundfile
+kaldi-native-fbank
+tokenizers
+huggingface_hub
+PyYAML
+kokoro-onnx
+edge-tts

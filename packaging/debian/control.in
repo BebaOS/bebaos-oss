@@ -1,0 +1,15 @@
+Package: bebaos-core
+Version: @VERSION@
+Architecture: all
+Maintainer: BebaOS Project <release@bebaos.io.vn>
+Installed-Size: @SIZE@
+Section: misc
+Priority: optional
+Depends: python3, python3-venv, python3-requests, python3-psutil, curl, ca-certificates, gpgv, systemd, init-system-helpers, apparmor, chromium, labwc, waybar, foot, mako-notifier, libportaudio2, espeak-ng, tesseract-ocr, tesseract-ocr-vie, ffmpeg, pipewire-audio, grim, libnotify-bin, wlrctl, swayidle, swaylock, seatd
+Homepage: https://bebaos.io.vn
+Description: BebaOS core: Be Ba voice assistant, JARVIS HUD and system tools
+ Everything that makes Debian 13 into BebaOS: the Be Ba voice assistant
+ (own Python venv in /opt/bebaos/venv), the beba-ai guardian, the JARVIS
+ HUD (mini / full screen), the background gatekeeper (failed logins,
+ strangers at the camera), desktop session, hardening and the OTA updater. Each BebaOS
+ patch or major release is a new version of this package.

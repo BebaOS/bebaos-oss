@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Menu chuột phải trên màn hình nền của BebaOS (thay menu mặc định Reconfigure / Exit của labwc) -->
+<openbox_menu>
+  <menu id="root-menu" label="BebaOS">
+    <item label="Bé Ba HUD (Super+B)"><action name="Execute" command="beba-hud toggle" /></item>
+    <item label="Ứng dụng (Super+Space)"><action name="Execute" command="fuzzel" /></item>
+    <item label="Terminal (Super+Enter)"><action name="Execute" command="foot" /></item>
+    <item label="Quản lý tệp"><action name="Execute" command="thunar" /></item>
+    <separator />
+    <item label="Khoá màn hình"><action name="Execute" command="loginctl lock-session" /></item>
+    <item label="Nạp lại giao diện"><action name="Reconfigure" /></item>
+    <item label="Đăng xuất"><action name="Exit" /></item>
+  </menu>
+</openbox_menu>

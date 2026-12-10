@@ -1,0 +1,38 @@
+<h1>Tiện ích BebaOS Tải nhanh</h1>
+<p class="sub">Tiện ích trình duyệt miễn phí tải file lớn bằng nhiều luồng song song, tự thử lại khi rớt mạng, tự kiểm SHA-256 nếu thư mục có <code>SHA256SUMS</code>, và cho anh chọn nơi lưu. Dùng được với mọi link, không chỉ BebaOS.</p>
+
+<h2>Cài đặt</h2>
+<div class="tbl"><table>
+<tr><th>Trình duyệt</th><th>Link</th></tr>
+<tr><td>Chrome, Edge, Brave, Cốc Cốc</td><td><a href="https://chromewebstore.google.com/detail/cdbpicdfckcjjklckmibkjpooeabpeai">Cửa hàng Chrome trực tuyến</a></td></tr>
+<tr><td>Firefox 140 trở lên (máy tính và Android)</td><td><a href="https://addons.mozilla.org/firefox/addon/bebaos-downloader/">Firefox Add-ons</a></td></tr>
+</table></div>
+<p>Bấm <b>Thêm vào Chrome</b> / <b>Add to Firefox</b>. Nên ghim biểu tượng lên thanh công cụ để mở nhanh.</p>
+
+<h2>Cách dùng</h2>
+<ol class="steps">
+<li><b>Link trên ota.bebaos.io.vn</b>Bấm link <code>.iso</code> hoặc <code>.deb</code> như bình thường. Tiện ích tự nhận và tải nhiều luồng trong một tab riêng.</li>
+<li><b>Link ở trang khác</b>Chuột phải vào link, chọn <b>Tải nhanh bằng BebaOS</b>. Lần đầu tiện ích xin quyền tải từ mọi trang; chỉ hỏi một lần.</li>
+<li><b>Dán link</b>Bấm biểu tượng tiện ích, dán link, bấm Tải.</li>
+<li><b>Chọn nơi lưu</b>Tải xong trình duyệt hỏi lưu vào đâu. Lỡ bấm Hủy thì file vẫn còn, bấm <b>Chọn nơi lưu</b> để lưu lại.</li>
+</ol>
+<p class="note">Giữ tab tải mở tới khi báo "Xong". Máy chủ không hỗ trợ tải từng đoạn thì tiện ích tự tải một luồng.</p>
+
+<h2>Thông số</h2>
+<ul>
+<li>8 luồng song song, mỗi đoạn 8MB, mỗi đoạn lỗi tự thử lại 5 lần.</li>
+<li>Kiểm SHA-256 khi thư mục chứa file có <code>SHA256SUMS</code> (ota.bebaos.io.vn, kho Debian, Ubuntu...). File không khớp bị xóa, không lưu.</li>
+<li>File tạm nằm trong bộ nhớ riêng của tiện ích, tự xóa sau khi lưu.</li>
+</ul>
+
+<h2>Quyền và quyền riêng tư</h2>
+<ul>
+<li><b>downloads:</b> lưu file vào nơi anh chọn.</li>
+<li><b>contextMenus:</b> thêm mục "Tải nhanh bằng BebaOS" vào menu chuột phải.</li>
+<li><b>ota.bebaos.io.vn:</b> tự nhận link ISO / deb của BebaOS. Quyền tải từ trang khác chỉ xin khi anh dùng lần đầu, gỡ được trong cài đặt tiện ích.</li>
+</ul>
+<p>Tiện ích không đọc nội dung trang web, không thu thập dữ liệu, không quảng cáo. Chi tiết: <a href="/extension-privacy.html">Chính sách quyền riêng tư</a>.</p>
+
+<h2>Không dùng trình duyệt</h2>
+<p>Trên máy Linux / macOS có thể tải nhiều luồng bằng lệnh, ví dụ với <code>aria2</code>:</p>
+<pre>aria2c -x 8 -s 8 https://ota.bebaos.io.vn/releases/desktop/latest/bebaos-desktop-1.0.2-amd64.iso</pre>

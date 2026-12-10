@@ -1,0 +1,10 @@
+# Cong cu dong lenh cho ban Minimal (khong giao dien)
+vim
+git
+btop
+less
+bash-completion
+openssh-client
+wget
+rsync
+tmux

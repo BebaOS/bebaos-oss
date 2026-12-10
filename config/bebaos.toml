@@ -1,0 +1,80 @@
+# BebaOS Master Configuration (No Hardcoding)
+
+[system]
+os_name = "BebaOS"
+version = "1.0.2"
+domain = "bebaos.io.vn"
+default_locale = "en_US"
+supported_locales = ["en_US", "vi_VN"]
+ui_user = "admin"
+
+[ota]
+domain = "bebaos.io.vn"
+apt_repo_url = "https://repo.bebaos.io.vn/debian"
+manifest_url = "https://ota.bebaos.io.vn/v1/desktop/manifest.json"
+channel = "stable"
+verify_tls = true
+
+[brain]
+ollama_url = "http://localhost:11434/api/chat"
+model = "qwen2.5:7b"
+request_timeout_sec = 30
+context_window_messages = 12
+memory_db_path = "/var/lib/bebaos/beba_memory.db"
+user_memory_relpath = ".local/share/bebaos/beba_memory.db"
+
+[voice]
+tts_engine = "vieneu"
+denoise = true
+sample_rate = 48000
+output_dir = "/tmp/bebaos-tts"
+
+[voice.profiles.vi_VN]
+voice_id = "beba_vi"
+ref_audio = "/etc/bebaos/voices/beba_vi.wav"
+description = "Bé Ba Vietnamese Female Voice"
+
+[voice.profiles.en_US]
+voice_id = "beba_en"
+ref_audio = "/etc/bebaos/voices/beba_en.wav"
+description = "Bé Ba English Female Voice"
+
+[learning]
+enabled = true
+auto_block_threshold = 3
+knowledge_recall_limit = 5
+baseline_ema_alpha = 0.2
+
+[security]
+scan_interval_sec = 2.0
+max_seen_pids = 10000
+dry_run_firewall = false
+firewall_table_family = "inet"
+firewall_table_name = "beba_filter"
+firewall_set_v4 = "beba_blocklist"
+firewall_set_v6 = "beba_blocklist_v6"
+default_block_timeout = "1h"
+
+[vault]
+# Isolated root-only operations workspace (Dave / Be Ba system ops)
+ops_vault_path = "/var/lib/bebaos/.ops-vault"
+authorized_operators = ["dave", "beba-ops"]
+
+[multimodal]
+ipc_socket_path = "/tmp/beba-ai.sock"
+hud_host = "127.0.0.1"
+hud_port = 8765
+voice_enabled = true
+stt_engine = "faster-whisper"
+stt_model = "base"
+gesture_enabled = true
+
+[multimodal.bindings]
+"gesture:swipe_up_3_fingers" = "skill:system_diagnostics"
+"gesture:pinch_in" = "ui:toggle_hud"
+"gesture:open_palm" = "voice:stop_speaking"
+"key:Super+b" = "ui:toggle_hud"
+"key:Super+space" = "ui:open_launcher"
+"mouse:side_button_1" = "voice:push_to_talk"
+"voice:system_status" = "skill:system_diagnostics"
+"voice:learning_status" = "skill:learning_report"

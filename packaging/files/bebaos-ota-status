@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Một dòng JSON cho waybar: trạng thái cập nhật BebaOS (đọc /var/lib/bebaos/ota-status.json)."""
+import json, pathlib
+ICON = {"up-to-date": "✓", "available": "⬆", "updated": "✓", "failed": "⚠", "bad-signature": "⚠",
+        "reinstall-required": "⚠", "offline": "…", "not-configured": "…"}
+try:
+    s = json.loads(pathlib.Path("/var/lib/bebaos/ota-status.json").read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    s = {"state": "unknown", "installed": "?", "message": "Chưa kiểm tra cập nhật."}
+reboot = s.get("requires_reboot") and s.get("state") == "updated"
+text = f"{ICON.get(s.get('state'), '…')} {s.get('installed', '?')}" + (" ⟳" if reboot else "")
+print(json.dumps({"text": text, "tooltip": s.get("message", ""), "class": s.get("state", "unknown")}, ensure_ascii=False))

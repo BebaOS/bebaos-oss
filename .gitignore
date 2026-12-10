@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.iso
+build-iso/
+labwc-src/
+.DS_Store
+
+# Test khong dua len git: nam o ../BebaOS-tests (ngoai repo)
+test_*.py
+*_test.py
+*.test.js
+*.spec.js
+tests/

@@ -1,0 +1,56 @@
+<h1>Bảo mật</h1>
+<p class="sub">Các lớp bảo vệ có sẵn, cách đổi mức bảo mật và mở cổng tường lửa khi cần.</p>
+
+<h2>Các lớp có sẵn</h2>
+<div class="tbl"><table>
+<tr><th>Lớp</th><th>Làm gì</th><th>Bản</th></tr>
+<tr><td>Tường lửa nftables</td><td>Chặn mọi kết nối đi vào, trừ kết nối do máy mở ra. Ping giới hạn 5 lần / giây. Danh sách IP bị chặn tự hết hạn sau 1 giờ.</td><td>Cả ba</td></tr>
+<tr><td>AppArmor</td><td>Giới hạn chương trình chỉ được đụng vào file, quyền đã khai báo</td><td>Cả ba</td></tr>
+<tr><td>auditd</td><td>Ghi lại mọi thay đổi tài khoản, sudo, AppArmor, tường lửa, nạp module nhân</td><td>Cả ba</td></tr>
+<tr><td>sysctl cứng hóa</td><td>Ẩn địa chỉ nhân, hạn chế ptrace, tắt BPF không quyền, chống giả mạo IP, chặn chuyển hướng ICMP</td><td>Desktop</td></tr>
+<tr><td>Canh giữ <code>beba-ai</code></td><td>Theo dõi tiến trình tìm dấu hiệu reverse shell, quét cổng, leo quyền; chặn IP xấu vào tường lửa</td><td>Desktop</td></tr>
+<tr><td>Gói có chữ ký</td><td>Chỉ cài bản cập nhật BebaOS có chữ ký đúng</td><td>Desktop</td></tr>
+</table></div>
+
+<h2>Mức bảo mật (Desktop)</h2>
+<pre>sudo beba-security-level enhanced</pre>
+<div class="tbl"><table>
+<tr><th>Mức</th><th>Bật gì</th><th>Khi nào dùng</th></tr>
+<tr><td><code>basic</code></td><td>Tường lửa. AppArmor của Bé Ba chỉ ghi cảnh báo, không chặn.</td><td>Đang dò lỗi một chương trình bị AppArmor chặn</td></tr>
+<tr><td><code>enhanced</code></td><td>Tường lửa, AppArmor chặn thật, auditd, sysctl cứng hóa</td><td>Dùng hằng ngày (gần với mặc định sau khi cài)</td></tr>
+<tr><td><code>maximum</code></td><td>Như enhanced, cộng: mọi hồ sơ AppArmor chặn thật, cấm ptrace hoàn toàn, khóa nhân chế độ confidentiality</td><td>Máy giữ dữ liệu nhạy cảm. Một số công cụ gỡ lỗi sẽ không chạy. Khóa nhân chỉ gỡ được bằng khởi động lại.</td></tr>
+</table></div>
+
+<h2>Mở cổng tường lửa</h2>
+<p>Mặc định không có cổng nào mở vào máy (riêng bản Server mở cổng 22). Ví dụ mở SSH (cổng 22) hoặc web (80, 443):</p>
+<ol class="steps">
+<li><b>Thử ngay (mất khi khởi động lại)</b>
+<pre>sudo nft add rule inet beba_filter input tcp dport 22 accept</pre></li>
+<li><b>Giữ lâu dài</b>Mở <code>/etc/nftables.conf</code>, trong khối <code>chain input</code>, thêm dòng sau ngay dưới dòng <code>ct state invalid drop</code>:
+<pre>tcp dport { 22, 80, 443 } accept</pre>
+Rồi kiểm cú pháp và nạp lại:
+<pre>sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables</pre></li>
+</ol>
+<p class="small">Chỉ cho một mạng nội bộ vào SSH: <code>ip saddr 192.168.1.0/24 tcp dport 22 accept</code>. Gói bị chặn được ghi nhật ký với tiền tố <code>[BEBA-FW-DROP]</code>: <code>sudo journalctl -k | grep BEBA-FW-DROP</code>.</p>
+
+<h2>Gỡ chặn một IP</h2>
+<pre>sudo nft list set inet beba_filter beba_blocklist
+sudo nft delete element inet beba_filter beba_blocklist '{ 203.0.113.5 }'</pre>
+
+<h2>Xem nhật ký kiểm toán</h2>
+<pre>sudo ausearch -k identity_changes -i
+sudo ausearch -k privilege_escalation -i
+sudo ausearch -k firewall_changes -i</pre>
+
+<h2>AppArmor</h2>
+<pre>sudo aa-status                                       # hồ sơ nào đang chặn / chỉ cảnh báo
+sudo journalctl -k | grep apparmor="DENIED"          # chương trình bị chặn việc gì</pre>
+
+<h2>Thói quen nên có</h2>
+<ul>
+<li>Đổi mật khẩu mặc định <code>admin</code> / <code>root</code> ngay sau khi cài.</li>
+<li>Mã hóa ổ (LUKS) với máy xách tay.</li>
+<li>Không tắt cập nhật tự động.</li>
+<li>Chỉ cài gói <code>.deb</code> từ nguồn tin cậy; gói BebaOS luôn tải từ ota.bebaos.io.vn hoặc kho APT.</li>
+<li>Tùy chọn: kiểm tra toàn vẹn file hệ thống bằng AIDE (<code>sudo aideinit</code> lần đầu, sau đó <code>sudo aide --check</code>).</li>
+</ul>

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Cài / cập nhật thư viện Python của Bé Ba trong /opt/bebaos/venv (không đụng Python hệ thống). Cần mạng.
+# Chỉ chạy pip khi danh sách thư viện đổi. Gọi từ postinst (máy đang chạy) và bebaos-ai-setup (lần khởi động đầu).
+set -e
+VENV=/opt/bebaos/venv
+D=/opt/bebaos/beba-voice
+[ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
+NEW=$(cat "$D/requirements.txt" "$D/requirements-nodeps.txt" 2>/dev/null | sha256sum | cut -d' ' -f1)
+[ "$(cat "$VENV/.req-sha256" 2>/dev/null)" = "$NEW" ] && exit 0
+echo "bebaos-venv-sync: cài thư viện Python của Bé Ba vào $VENV..."
+PIP="$VENV/bin/pip --no-cache-dir --disable-pip-version-check -q"
+$PIP install --upgrade pip
+$PIP install -r "$D/requirements.txt"
+[ ! -f "$D/requirements-nodeps.txt" ] || $PIP install --no-deps -r "$D/requirements-nodeps.txt"
+find "$VENV" -type d \( -name tests -o -name __pycache__ \) -prune -exec rm -rf {} + 2>/dev/null || true
+echo "$NEW" > "$VENV/.req-sha256"

@@ -1,0 +1,22 @@
+<h1>Sau khi cài</h1>
+<p class="sub">Việc cần làm ở lần khởi động đầu tiên.</p>
+
+<ol class="steps">
+<li><b>Đổi mật khẩu mặc định</b>Ảnh ISO có sẵn tài khoản <code>admin</code> / <code>bebaos</code> và <code>root</code> / <code>toor</code>, giống nhau trên mọi máy. Nếu máy đã cài vẫn còn các tài khoản này, đổi ngay:
+<pre>passwd
+sudo passwd root</pre>
+<p class="small">Không dùng tài khoản <code>admin</code> thì có thể khóa: <code>sudo passwd -l admin</code> (làm sau khi đã đăng nhập được bằng tài khoản của mình).</p></li>
+<li><b>Nối mạng</b>Mạng dây tự nhận. Wi-Fi: mở Terminal chạy <code>nmtui</code> (menu chọn bằng phím mũi tên). Bằng lệnh:
+<pre>nmcli device wifi list
+nmcli device wifi connect "TEN_WIFI" password "MAT_KHAU"</pre></li>
+<li><b>Cài bộ não AI cho Bé Ba (Desktop)</b>Lần đầu có mạng, máy tự cài thư viện Python của Bé Ba, Ollama và mô hình ngôn ngữ khoảng 2GB. Chỉ chạy một lần. Theo dõi:
+<pre>journalctl -u bebaos-ai-setup -f</pre>
+<p class="small">Rớt mạng giữa chừng thì chạy lại: <code>sudo systemctl restart bebaos-ai-setup</code>.</p></li>
+<li><b>Gõ tiếng Việt</b>Bộ gõ fcitx5 + Unikey bật sẵn. <kbd>Ctrl</kbd>+<kbd>Space</kbd> đổi qua lại tiếng Anh / tiếng Việt. Đổi kiểu gõ (Telex, VNI) trong <code>fcitx5-configtool</code>.</li>
+<li><b>Cập nhật lần đầu</b>
+<pre>sudo beba-ota-update
+sudo apt update &amp;&amp; sudo apt full-upgrade</pre></li>
+<li><b>Múi giờ, tên máy (nếu cần)</b>
+<pre>sudo timedatectl set-timezone Asia/Ho_Chi_Minh
+sudo hostnamectl set-hostname ten-may</pre></li>
+</ol>

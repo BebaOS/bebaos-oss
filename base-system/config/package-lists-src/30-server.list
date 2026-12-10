@@ -1,0 +1,7 @@
+# Máy chủ không giao diện: SSH, cập nhật bảo mật tự động, hợp với máy ảo / đám mây
+openssh-server
+unattended-upgrades
+qemu-guest-agent
+cloud-init
+chrony
+btop

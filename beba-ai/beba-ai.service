@@ -1,0 +1,19 @@
+[Unit]
+Description=Be Ba AI Guardian, Skills & Security Daemon
+After=network-online.target apparmor.service nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/opt/beba-ai
+Environment=BEBA_LANG=en_US
+ExecStart=/usr/bin/python3 -m beba_ai.cli
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

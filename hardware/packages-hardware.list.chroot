@@ -1,0 +1,41 @@
+# Modern Multi-Vendor Hardware Adaptation (Debian 13 Trixie)
+linux-image-amd64
+intel-microcode
+amd64-microcode
+
+# Firmware cho máy cá nhân (Intel, AMD, NVIDIA, Realtek, Atheros, Broadcom, MediaTek, âm thanh).
+# Không dùng metapackage firmware-linux: nó kéo firmware máy chủ / trung tâm dữ liệu (netronome, marvell-prestera,
+# nvidia-tesla, nvidia-gsp) khoảng 330MB mà máy cá nhân không cần.
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+firmware-sof-signed
+firmware-intel-graphics
+firmware-intel-misc
+firmware-intel-sound
+firmware-nvidia-graphics
+firmware-mediatek
+firmware-cirrus
+firmware-ti-connectivity
+
+# Graphics, Vulkan, VA-API & Input
+mesa-vulkan-drivers
+libva-drm2
+mesa-va-drivers
+libinput-tools
+
+# Audio, Bluetooth, Thunderbolt/USB4, Power Management
+pipewire
+pipewire-pulse
+wireplumber
+bluez
+bolt
+thermald
+power-profiles-daemon
+usbutils
+pciutils
+nvme-cli

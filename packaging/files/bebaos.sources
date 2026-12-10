@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://repo.bebaos.io.vn/debian
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/bebaos-archive-keyring.gpg

@@ -1,0 +1,9 @@
+PRETTY_NAME="BebaOS 1.0.2 (Hardened Debian + Bé Ba AI)"
+NAME="BebaOS"
+VERSION_ID="1.0.2"
+VERSION="1.0.2 (JARVIS Core)"
+ID=bebaos
+ID_LIKE=debian
+HOME_URL="https://bebaos.io.vn"
+SUPPORT_URL="https://support.bebaos.io.vn"
+BUG_REPORT_URL="https://ota.bebaos.io.vn"

@@ -1,0 +1,36 @@
+# labwc (và Wayfire ở bản Desktop, mục [autostart]) chạy file này SAU KHI màn hình Wayland sẵn sàng, nên các chương trình dưới đây có WAYLAND_DISPLAY và hiện lên được.
+# (Bản 1.0.1 chạy chúng từ start-bebaos-session.sh, ngoài labwc, nên chỉ thấy màn hình đen + menu Reconfigure/Exit.)
+
+# systemd --user (Bé Ba, OTA) và D-Bus cần biết màn hình nằm ở đâu
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 \
+  || systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+
+# Bo go tieng Viet (Ctrl+Space doi Anh/Viet) - chay nen suot phien
+fcitx5 -d --replace >/dev/null 2>&1 &
+
+if [ "${BEBAOS_LOOK:-}" = mac ]; then
+    # Ban Desktop (Wayfire): hinh nen, thanh menu tren + Dock duoi, thong bao goc tren phai
+    L=/etc/bebaos/look-mac
+    swaybg -i "$L/wallpaper.png" -m fill -c '#0a0f24' >/dev/null 2>&1 &
+    waybar -c "$L/waybar-top.json" -s "$L/waybar.css" >/dev/null 2>&1 &
+    waybar -c "$L/waybar-dock.json" -s "$L/waybar.css" >/dev/null 2>&1 &
+    mako -c "$L/mako.ini" >/dev/null 2>&1 &
+else
+    swaybg -c '#02060c' >/dev/null 2>&1 &
+    waybar -c /etc/bebaos/waybar/config.jsonc -s /etc/bebaos/waybar/style.css >/dev/null 2>&1 &
+    mako >/dev/null 2>&1 &
+fi
+# khoá màn hình: Bé Ba gác cổng và "loginctl lock-session" đều đi qua swaylock
+swayidle -w lock 'swaylock -f -c 02060c' before-sleep 'swaylock -f -c 02060c' >/dev/null 2>&1 &
+
+if grep -q "boot=live" /proc/cmdline 2>/dev/null; then
+    # Live USB: màn hình chào + nút Install OS trên thanh trên cùng
+    chromium --app=file:///etc/bebaos/welcome-oobe/welcome.html --ozone-platform=wayland --no-first-run >/dev/null 2>&1 &
+else
+    # Máy đã cài: Bé Ba chạy nền (user service), HUD thu nhỏ góc dưới phải
+    (
+        systemctl --user start beba-voice.service
+        for i in $(seq 1 60); do curl -fs http://127.0.0.1:8765/state >/dev/null 2>&1 && break; sleep 0.5; done
+        beba-hud open
+    ) >/dev/null 2>&1 &
+fi

@@ -1,0 +1,71 @@
+<h1>Cấu hình</h1>
+<p class="sub">Vị trí các file cấu hình, biến chỉnh Bé Ba và các dịch vụ chạy nền. File trong <code>/etc</code> là file cấu hình của gói: anh sửa thì bản cập nhật giữ nguyên bản của anh.</p>
+
+<h2>File cấu hình</h2>
+<div class="tbl"><table>
+<tr><th>File</th><th>Nội dung</th></tr>
+<tr><td><code>/etc/bebaos/bebaos.toml</code></td><td>Cấu hình chính: phiên bản, kho cập nhật, bộ não AI của dịch vụ hệ thống, giọng nói, học hành vi, tường lửa động, cổng HUD, phím / cử chỉ</td></tr>
+<tr><td><code>/etc/bebaos/security_rules.toml</code></td><td>Lệnh bị chặn, lệnh chỉ đọc được phép, mẫu hành vi đáng ngờ (reverse shell, quét cổng, leo quyền...)</td></tr>
+<tr><td><code>/etc/bebaos/labwc/</code></td><td>Phím tắt (<code>rc.xml</code>), menu chuột phải (<code>menu.xml</code>), chương trình chạy khi đăng nhập (<code>autostart</code>)</td></tr>
+<tr><td><code>/etc/bebaos/waybar/</code></td><td>Thanh trên cùng: <code>config.jsonc</code>, <code>style.css</code></td></tr>
+<tr><td><code>/etc/nftables.conf</code></td><td>Tường lửa</td></tr>
+<tr><td><code>/etc/sysctl.d/99-bebaos-hardening.conf</code></td><td>Tham số nhân Linux tăng bảo mật</td></tr>
+<tr><td><code>/etc/apparmor.d/opt.beba-ai.beba_daemon</code></td><td>Hồ sơ AppArmor của dịch vụ canh giữ</td></tr>
+<tr><td><code>/etc/audit/rules.d/bebaos-audit.rules</code></td><td>Luật ghi nhật ký kiểm toán</td></tr>
+<tr><td><code>~/.config/fcitx5/</code></td><td>Bộ gõ của từng người dùng</td></tr>
+<tr><td><code>~/.config/fuzzel/fuzzel.ini</code></td><td>Trình tìm ứng dụng</td></tr>
+<tr><td><code>~/.config/bebaos/secrets.json</code></td><td>Thông tin riêng của Bé Ba (camera IP, Home Assistant). Không chia sẻ file này.</td></tr>
+</table></div>
+<p>Sửa xong thì nạp lại phần liên quan:</p>
+<pre>sudo systemctl restart beba-ai          # sau khi sửa bebaos.toml / security_rules.toml
+sudo nft -c -f /etc/nftables.conf &amp;&amp; sudo systemctl restart nftables   # kiểm cú pháp rồi nạp tường lửa
+sudo sysctl --system                    # sau khi sửa sysctl
+labwc --reconfigure                     # sau khi sửa phím tắt (hoặc đăng xuất / đăng nhập)</pre>
+
+<h2 id="beba">Chỉnh Bé Ba</h2>
+<p>Bé Ba chạy dưới người dùng đăng nhập (dịch vụ <code>beba-voice</code> của user). Chỉnh bằng biến môi trường trong một file ghi đè:</p>
+<pre>systemctl --user edit beba-voice</pre>
+<p>Thêm vào phần trống rồi lưu:</p>
+<pre>[Service]
+Environment=BEBA_CITY=Da Nang
+Environment=BEBA_CITY_SAY=Đà Nẵng
+Environment=BEBA_STT_LANG=auto</pre>
+<pre>systemctl --user restart beba-voice</pre>
+<div class="tbl"><table>
+<tr><th>Biến</th><th>Mặc định</th><th>Ý nghĩa</th></tr>
+<tr><td><code>BEBA_MODEL</code></td><td><code>qwen2.5:3b</code></td><td>Mô hình Ollama để trò chuyện. Máy mạnh có thể dùng <code>qwen2.5:7b</code> (tải trước: <code>ollama pull qwen2.5:7b</code>)</td></tr>
+<tr><td><code>BEBA_VISION_MODEL</code></td><td><code>moondream</code></td><td>Mô hình nhìn ảnh ("em thấy gì")</td></tr>
+<tr><td><code>BEBA_WHISPER</code></td><td><code>small</code></td><td>Mô hình nghe: <code>small</code>, <code>medium</code>, <code>large-v3-turbo</code> (lớn hơn nghe đúng hơn, chậm hơn)</td></tr>
+<tr><td><code>BEBA_STT_LANG</code></td><td><code>vi</code></td><td><code>vi</code> chính xác nhất; <code>auto</code> nếu hay nói cả câu tiếng Anh</td></tr>
+<tr><td><code>BEBA_VIENEU_VOICE</code></td><td><code>Thùy Dung</code></td><td>Giọng đọc. Khác: <code>Thục Đoan</code>, <code>Mỹ Duyên</code>, <code>Kim Thanh</code></td></tr>
+<tr><td><code>BEBA_CITY</code> / <code>BEBA_CITY_SAY</code></td><td>Ho Chi Minh City / Sài Gòn</td><td>Nơi xem thời tiết (tên tiếng Anh) và tên Bé Ba đọc</td></tr>
+<tr><td><code>BEBA_CAMERA</code></td><td><code>0</code></td><td>Số thứ tự camera khi máy có nhiều camera</td></tr>
+<tr><td><code>BEBA_COMMAND_WINDOW</code></td><td><code>60</code></td><td>Số giây sau lần nói chuyện mà lệnh không cần gọi tên</td></tr>
+<tr><td><code>BEBA_GATE</code></td><td><code>1</code></td><td><code>0</code> tắt theo dõi người lạ / đăng nhập sai</td></tr>
+<tr><td><code>BEBA_GATE_LOCK</code></td><td><code>1</code></td><td><code>0</code> chỉ báo, không khóa màn hình</td></tr>
+<tr><td><code>BEBA_GATE_AWAY</code></td><td><code>90</code></td><td>Số giây không thấy người quen thì coi như vắng chủ</td></tr>
+</table></div>
+
+<h2>Dịch vụ chạy nền</h2>
+<div class="tbl"><table>
+<tr><th>Dịch vụ</th><th>Việc</th><th>Lệnh xem</th></tr>
+<tr><td><code>beba-voice</code> (user)</td><td>Bé Ba nghe, nói, nhìn</td><td><code>systemctl --user status beba-voice</code></td></tr>
+<tr><td><code>beba-ai</code></td><td>Canh giữ bảo mật: theo dõi tiến trình lạ, chặn IP vào tường lửa</td><td><code>systemctl status beba-ai</code></td></tr>
+<tr><td><code>bebaos-ai-setup</code></td><td>Cài bộ não AI lần đầu</td><td><code>journalctl -u bebaos-ai-setup</code></td></tr>
+<tr><td><code>beba-ota-update.timer</code></td><td>Kiểm tra cập nhật 6 tiếng / lần</td><td><code>systemctl list-timers</code></td></tr>
+<tr><td><code>bebaos-cache-clean.timer</code></td><td>Dọn hằng ngày: cache APT, nhật ký cũ hơn 7 ngày, file tạm</td><td><code>systemctl list-timers</code></td></tr>
+<tr><td><code>nftables</code>, <code>apparmor</code>, <code>auditd</code></td><td>Tường lửa, kiểm soát truy cập, nhật ký kiểm toán</td><td><code>systemctl status nftables</code></td></tr>
+</table></div>
+<p>Dọn máy ngay không chờ lịch: <code>sudo bebaos-cache-clean</code>.</p>
+
+<h2>Lệnh BebaOS</h2>
+<div class="tbl"><table>
+<tr><th>Lệnh</th><th>Việc</th></tr>
+<tr><td><code>beba-ota-update [--check]</code></td><td>Cập nhật BebaOS</td></tr>
+<tr><td><code>bebaos-ota-status</code></td><td>Trạng thái cập nhật dạng JSON (thanh trên cùng dùng)</td></tr>
+<tr><td><code>beba-security-level basic|enhanced|maximum</code></td><td>Đổi mức bảo mật (xem <a href="/docs/vi/security/">Bảo mật</a>)</td></tr>
+<tr><td><code>bebaos-cache-clean</code></td><td>Dọn cache và nhật ký cũ</td></tr>
+<tr><td><code>bebaos-install-deb file.deb</code></td><td>Cài gói <code>.deb</code> có kiểm tra (bấm đúp file cũng gọi lệnh này)</td></tr>
+<tr><td><code>bebaos-ai-setup</code></td><td>Cài lại bộ não AI (Ollama, mô hình, thư viện)</td></tr>
+<tr><td><code>beba-hud open|toggle</code></td><td>Mở / thu nhỏ HUD</td></tr>
+</table></div>

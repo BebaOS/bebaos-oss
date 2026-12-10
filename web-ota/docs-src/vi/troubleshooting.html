@@ -1,0 +1,36 @@
+<h1>Xử lý sự cố</h1>
+<p class="sub">Lỗi hay gặp, lệnh xem nhật ký và cách quay về Debian gốc.</p>
+
+<h2>Lỗi hay gặp</h2>
+<div class="tbl"><table>
+<tr><th>Hiện tượng</th><th>Cách xử lý</th></tr>
+<tr><td>Không khởi động được từ USB</td><td>Ghi lại USB bằng balenaEtcher (Rufus thì chọn kiểu DD). Trong BIOS / UEFI tắt Fast Boot, thử cổng USB khác.</td></tr>
+<tr><td>Màn hình đen sau khi đăng nhập</td><td>Nhấn <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F2</kbd>, đăng nhập, chạy <code>journalctl -b -p err</code> để xem lỗi, rồi <code>sudo beba-ota-update</code> để nhận bản vá.</td></tr>
+<tr><td>Bé Ba không nghe / không nói</td><td>Kiểm micro và loa trong <code>pavucontrol</code>. Xem nhật ký và khởi động lại (lệnh bên dưới). Lần đầu phải chờ <code>bebaos-ai-setup</code> cài xong.</td></tr>
+<tr><td>Bé Ba nghe sai nhiều</td><td>Đổi mô hình nghe lớn hơn: <code>BEBA_WHISPER=medium</code> (xem <a href="/docs/vi/configuration/#beba">Cấu hình</a>). Nói gần micro, giảm tiếng ồn.</td></tr>
+<tr><td>Bé Ba trả lời chậm</td><td>Máy yếu thì giữ mô hình <code>qwen2.5:3b</code>. Xem RAM bằng <code>btop</code>.</td></tr>
+<tr><td>Không gõ được tiếng Việt</td><td><kbd>Ctrl</kbd>+<kbd>Space</kbd> để bật. Vẫn không được: <code>fcitx5 -d --replace</code>.</td></tr>
+<tr><td>Cập nhật báo "chữ ký không hợp lệ"</td><td>Không cài gói từ nơi khác. Chạy lại sau ít phút; vẫn lỗi thì gửi nội dung lỗi cho BebaOS.</td></tr>
+<tr><td>Máy chủ không SSH được</td><td>Server 1.0.2 và bản Minimal chặn cổng 22. Xem <a href="/docs/vi/server/">Minimal và Server</a> để mở cổng.</td></tr>
+<tr><td>Một chương trình bị chặn lạ</td><td>Có thể do AppArmor: <code>sudo journalctl -k | grep DENIED</code>. Thử <code>sudo beba-security-level basic</code> để dò, xong đổi lại <code>enhanced</code>.</td></tr>
+</table></div>
+
+<h2>Lệnh xem nhật ký</h2>
+<pre>journalctl --user -u beba-voice -n 100        # Bé Ba
+systemctl --user restart beba-voice            # khởi động lại Bé Ba
+journalctl -u beba-ai -n 100                   # dịch vụ canh giữ
+journalctl -u bebaos-ai-setup                  # cài bộ não AI lần đầu
+journalctl -u beba-ota-update -n 50            # cập nhật
+cat /var/lib/bebaos/ota-status.json            # trạng thái cập nhật
+journalctl -b -p err                           # mọi lỗi từ lần khởi động này</pre>
+
+<h2>Thông tin để gửi khi báo lỗi</h2>
+<pre>cat /etc/os-release
+dpkg -l bebaos-core
+uname -a</pre>
+<p class="small">Kèm mô tả việc đang làm và đoạn nhật ký liên quan. Không gửi mật khẩu, khóa SSH hay file <code>~/.config/bebaos/secrets.json</code>.</p>
+
+<h2>Quay về Debian gốc</h2>
+<p>Mọi thứ BebaOS thêm vào nằm trong gói <code>bebaos-core</code>. Gỡ gói là máy thành Debian 13 bình thường (ứng dụng đã cài vẫn giữ):</p>
+<pre>sudo apt purge bebaos-core</pre>
+<p class="small">Lệnh này gỡ Bé Ba, HUD, cấu hình trong <code>/etc/bebaos</code> và kho cập nhật BebaOS. Dữ liệu Bé Ba trong <code>/home</code> vẫn còn; xóa tay nếu không cần: <code>rm -rf ~/.local/share/bebaos</code>.</p>

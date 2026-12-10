@@ -1,0 +1,46 @@
+# BebaOS Security Rules & Behavioral Patterns (Externalized, No Hardcoding)
+
+[policy]
+safe_readonly_commands = ["uname", "df", "free", "uptime", "ps", "ss", "ip", "lsblk", "lsusb"]
+shell_metacharacters = [";", "&&", "||", "|", "`", "$(", ">", "<"]
+blocked_command_patterns = [
+    '\brm\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\s+/',
+    '\bmkfs\.',
+    '\bdd\s+if=.*of=/dev/',
+    ':\(\)\s*\{\s*:\|\:&\s*\};:',
+    '\bchmod\s+-R\s+777\s+/',
+    '\b(curl|wget)\b.*\|\s*(ba|z|da)?sh',
+    '\bpython[23]?\s+-c\s+.*socket',
+    '\bnc\b.*-e\s+/bin/(ba)?sh',
+    '/dev/tcp/',
+]
+
+[[watcher.patterns]]
+regex = 'bash\s+-i\s+>&\s*/dev/tcp/'
+severity = "HIGH"
+description = "Reverse shell via /dev/tcp detected"
+
+[[watcher.patterns]]
+regex = '\bnc\b.*-e\s+/bin/(ba)?sh'
+severity = "HIGH"
+description = "Netcat reverse shell detected"
+
+[[watcher.patterns]]
+regex = '(curl|wget).*\|\s*(ba|z|da)?sh'
+severity = "MEDIUM"
+description = "Remote script pipe-to-shell execution"
+
+[[watcher.patterns]]
+regex = 'python[23]?\s+-c\s+.*socket'
+severity = "HIGH"
+description = "Python inline socket shell detected"
+
+[[watcher.patterns]]
+regex = 'chmod\s+\+s\s+'
+severity = "HIGH"
+description = "SUID privilege escalation attempt"
+
+[[watcher.patterns]]
+regex = '\b(nmap|masscan)\b'
+severity = "MEDIUM"
+description = "Port scanning activity detected"
