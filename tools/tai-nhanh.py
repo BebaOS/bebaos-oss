@@ -220,7 +220,7 @@ def main():
     ap.add_argument("--gh-run")
     ap.add_argument("--gh-release", metavar="TAG")
     ap.add_argument("--edition", default="desktop")
-    ap.add_argument("--repo", default="TopMTV/BebaOS")
+    ap.add_argument("--repo", default="BebaOS/bebaos-oss")
     ap.add_argument("--url")
     ap.add_argument("--url-file", help="file chua link tam, ben ngoai (Mac) ghi link moi vao lien tuc; dung kem --edition lam ten")
     ap.add_argument("--out-dir", default=str(Path.home() / "Downloads"))

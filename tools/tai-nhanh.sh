@@ -8,7 +8,7 @@
 #   them thu muc luu o cuoi, vi du: tools/tai-nhanh.sh desktop ~/Desktop
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="${BEBA_REPO:-TopMTV/BebaOS}"
+REPO="${BEBA_REPO:-BebaOS/bebaos-oss}"
 PY="$HERE/tai-nhanh.py"
 command -v python3 >/dev/null || { echo "Can Python 3." >&2; exit 1; }
 die() { echo "Loi: $*" >&2; exit 1; }

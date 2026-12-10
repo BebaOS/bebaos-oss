@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: BebaOS
 Upstream-Contact: OmniChannel Holdings LLC <duong@bebaos.io.vn>
-Source: https://github.com/TopMTV/bebaos-oss
+Source: https://github.com/BebaOS/bebaos-oss
 
 Files: *
 Copyright: 2026 OmniChannel Holdings LLC
