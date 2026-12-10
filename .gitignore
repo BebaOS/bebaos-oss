@@ -1,13 +1,28 @@
 __pycache__/
 *.py[cod]
 *.iso
+*.deb
 build-iso/
 labwc-src/
+dist/
 .DS_Store
 
-# Test khong dua len git: nam o ../BebaOS-tests (ngoai repo)
+# Tests live outside the repo
 test_*.py
 *_test.py
 *.test.js
 *.spec.js
 tests/
+
+# Never publish: paid Enterprise edition, internal docs, ops and agent files
+enterprise/
+docs/
+csr/
+monitor/
+.handoff/
+CLAUDE.md
+AGENTS.md
+*.pem
+*.key
+*.csr
+.env*
