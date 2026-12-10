@@ -77,6 +77,12 @@ packaging/build-deb.sh                  # writes dist/bebaos-core_<version>_all.
 
 Official ISO images, `.deb` packages, SHA256SUMS and signatures: https://bebaos.io.vn
 
+### License
+
+BebaOS is free software released under the **GNU General Public License v3.0 or later** (see [LICENSE](LICENSE)); the Debian machine-readable copyright file is `packaging/debian/copyright`. Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The names "BebaOS" and "Bé Ba" and the BebaOS logo identify the official project. You may fork and redistribute the code under the GPL, but a modified distribution should use its own name and logo so users can tell it apart from official BebaOS releases.
+
 ---
 
 <a id="tieng-viet"></a>
@@ -124,6 +130,12 @@ packaging/build-deb.sh                  # tạo dist/bebaos-core_<version>_all.d
 ### Tải về
 
 ISO chính thức, gói `.deb`, SHA256SUMS và chữ ký: https://bebaos.io.vn
+
+### Giấy phép
+
+BebaOS là phần mềm tự do, phát hành theo **GNU General Public License v3.0 trở lên** (xem [LICENSE](LICENSE)); file bản quyền chuẩn Debian ở `packaging/debian/copyright`. Rất hoan nghênh mọi người cùng đóng góp, xem [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Tên "BebaOS", "Bé Ba" và logo BebaOS dùng để nhận diện dự án chính thức. Bạn được fork và phân phối lại code theo GPL, nhưng bản phân phối đã sửa đổi nên dùng tên và logo riêng để người dùng phân biệt với bản BebaOS chính thức.
 
 ---
 

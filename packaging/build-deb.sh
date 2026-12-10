@@ -86,6 +86,8 @@ else
 fi
 
 # Siêu dữ liệu gói
+# Debian policy 12.5: copyright file for every package
+inst 644 "$ROOT/packaging/debian/copyright" usr/share/doc/bebaos-core/copyright
 sed "s/@VERSION@/$VER/; s/@SIZE@/$(du -sk "$P" | cut -f1)/" "$ROOT/packaging/debian/control.in" > "$P/DEBIAN/control"
 for s in preinst postinst prerm postrm; do install -m 755 "$ROOT/packaging/debian/$s" "$P/DEBIAN/$s"; done
 (cd "$P" && find etc -type f | sed 's|^|/|' | sort) > "$P/DEBIAN/conffiles"
