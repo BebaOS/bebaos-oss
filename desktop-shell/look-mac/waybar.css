@@ -9,6 +9,7 @@ window#waybar.menubar > box { padding: 0 10px; }
 window#waybar.menubar label, window#waybar.menubar #tray { padding: 0 8px; }
 #custom-beba-menu { font-weight: 700; padding: 0 12px 0 6px; }
 #custom-install-os { color: #0a84ff; font-weight: 600; }
+#custom-beba-menu, #custom-beba-ai, #network, #pulseaudio, #clock { transition: background 140ms ease-out; }
 #custom-beba-menu:hover, #custom-beba-ai:hover, #network:hover, #pulseaudio:hover, #clock:hover {
   background: rgba(255, 255, 255, 0.14); border-radius: 6px; }
 #battery.warning { color: #ffd60a; }
@@ -18,12 +19,14 @@ window#waybar.menubar label, window#waybar.menubar #tray { padding: 0 8px; }
 window#waybar.dock { background: transparent; }
 window#waybar.dock .modules-center {
   background: rgba(40, 42, 50, 0.55); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 6px 8px; }
-window#waybar.dock #image { padding: 0 5px; }
-window#waybar.dock #image:hover { background: rgba(255, 255, 255, 0.10); border-radius: 12px; }
+window#waybar.dock #image { padding: 0 5px; transition: background 160ms ease-out; }
+window#waybar.dock #image:hover { background: rgba(255, 255, 255, 0.12); border-radius: 12px; }
+window#waybar.dock #image:active { background: rgba(255, 255, 255, 0.20); }
 #custom-sep { min-width: 1px; margin: 8px 8px; background: rgba(255, 255, 255, 0.25); }
 #taskbar button { padding: 0 5px; border-radius: 12px;
   /* cham sang duoi icon = ung dung dang mo, nhu Dock macOS */
   background-image: radial-gradient(circle, rgba(255, 255, 255, 0.85) 2px, transparent 2.5px);
   background-size: 6px 6px; background-position: center bottom; background-repeat: no-repeat; }
-#taskbar button:hover { background-color: rgba(255, 255, 255, 0.10); }
+#taskbar button { transition: background-color 160ms ease-out; }
+#taskbar button:hover { background-color: rgba(255, 255, 255, 0.12); }
 #taskbar button.active { background-color: rgba(255, 255, 255, 0.16); }

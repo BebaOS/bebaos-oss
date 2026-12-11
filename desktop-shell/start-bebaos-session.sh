@@ -20,6 +20,17 @@ if [ "$(cat /etc/bebaos/edition 2>/dev/null)" = desktop ] && command -v wayfire 
     export XDG_CURRENT_DESKTOP=BebaOS:wlroots:Wayfire
     # GTK doc /etc/bebaos/look-mac/gtk-3.0/settings.ini: nut dong/thu/phong ben trai, che do toi
     export XDG_CONFIG_DIRS="/etc/bebaos/look-mac:${XDG_CONFIG_DIRS:-/etc/xdg}"
-    exec wayfire -c /etc/bebaos/wayfire/wayfire.ini
+    CFG=/etc/bebaos/wayfire/wayfire.ini
+    # May khong co GPU that (khong co /dev/dri/renderD*) hoac nguoi dung tao ~/.config/bebaos/eco: bo lam mo nen,
+    # chi giu hieu ung mo dan, de may yeu van muot.
+    if ! ls /dev/dri/renderD* >/dev/null 2>&1 || [ -e "$HOME/.config/bebaos/eco" ]; then
+        CFG="$XDG_RUNTIME_DIR/wayfire-eco.ini"
+        sed -e 's/ blur / /' -e 's/^open_animation = .*/open_animation = fade/' -e 's/^close_animation = .*/close_animation = fade/' \
+            /etc/bebaos/wayfire/wayfire.ini > "$CFG"
+    fi
+    # Chu mem kieu macOS: xam, hinting nhe, khong vien mau
+    mkdir -p "$HOME/.config/fontconfig/conf.d"
+    cp -n /etc/bebaos/look-mac/fonts-mac.conf "$HOME/.config/fontconfig/conf.d/99-bebaos-mac.conf" 2>/dev/null || true
+    exec wayfire -c "$CFG"
 fi
 exec labwc -C /etc/bebaos/labwc

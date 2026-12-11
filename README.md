@@ -18,7 +18,7 @@ BebaOS is a Linux distribution built on **Debian 13 (Trixie)**. It ships a Wayla
 
 | Edition | Interface | Installer |
 |---|---|---|
-| **Desktop** | labwc Wayland desktop + Bé Ba + apps | Calamares |
+| **Desktop** | macOS-style Wayland desktop (Wayfire) + Bé Ba + apps | Calamares |
 | **Minimal** | Terminal | debian-installer (text) |
 | **Server** | Terminal, server package set | debian-installer (text) |
 
@@ -94,7 +94,7 @@ BebaOS là bản phân phối Linux xây trên **Debian 13 (Trixie)**: giao di�
 
 | Bản | Giao diện | Trình cài |
 |---|---|---|
-| **Desktop** | Desktop Wayland labwc + Bé Ba + ứng dụng | Calamares |
+| **Desktop** | Desktop Wayland kiểu macOS (Wayfire) + Bé Ba + ứng dụng | Calamares |
 | **Minimal** | Terminal | debian-installer (văn bản) |
 | **Server** | Terminal, bộ gói cho máy chủ | debian-installer (văn bản) |
 
